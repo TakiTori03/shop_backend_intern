@@ -1,5 +1,6 @@
-package com.shop.apiservice.service.redis;
+package com.shop.apiservice.integration.redis;
 
+import com.shop.shopcommon.constant.ActionType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -10,12 +11,15 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
-public class RedisTokenService {
+public class RedisService {
     private final RedisTemplate<String, Object> redisTemplate;
 
     // Prefix để phân biệt các loại dữ liệu
     private static final String REFRESH_TOKEN_PREFIX = "auth:refresh:";
     private static final String BLACKLIST_PREFIX = "auth:blacklist:";
+
+    private static final String ACTIVATE_KEY_PREFIX = "auth:activate:";
+    private static final String RESET_KEY_PREFIX = "auth:reset:";
 
     /**
      * Lưu Refresh Token kèm thiết bị
@@ -69,4 +73,23 @@ public class RedisTokenService {
     public String getStoredValue(String token) {
         return (String) redisTemplate.opsForValue().get(REFRESH_TOKEN_PREFIX + token);
     }
+
+    public void saveActionKey(String email, String code, ActionType actionType) {
+        String key = actionType == ActionType.ACTIVATED_ACCOUNT ? ACTIVATE_KEY_PREFIX + email : RESET_KEY_PREFIX + email;
+
+        redisTemplate.opsForValue().set(key, code, actionType == ActionType.ACTIVATED_ACCOUNT ? 1440 : 15 , TimeUnit.MINUTES);
+    }
+
+    public String getValidActionCode(String email, ActionType actionType) {
+        String prefix = actionType == ActionType.ACTIVATED_ACCOUNT ? ACTIVATE_KEY_PREFIX : RESET_KEY_PREFIX;
+        return (String) redisTemplate.opsForValue().get(prefix + email);
+    }
+
+    public void deleteValidationCode(String email, ActionType actionType) {
+        String prefix = (actionType == ActionType.ACTIVATED_ACCOUNT) ? ACTIVATE_KEY_PREFIX : RESET_KEY_PREFIX;
+        redisTemplate.delete(prefix + email);
+    }
+
+
+
 }

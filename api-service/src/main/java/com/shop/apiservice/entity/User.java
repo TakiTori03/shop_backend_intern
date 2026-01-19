@@ -5,17 +5,14 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
-import static com.shop.apiservice.common.constant.AppConstant.PHONE_NUMBER;
+import static com.shop.shopcommon.constant.AppConstants.PHONE_NUMBER;
 
 @Getter
 @Setter
@@ -52,19 +49,6 @@ public class User extends BaseEntity {
     // trang thai user (0): NOT_ACTIVATED, (1): ACTIVATED, (2): BANNED
     @Column(name = "status", nullable = false, columnDefinition = "TINYINT")
     private Integer status;
-
-    @Size(max = 20)
-    @Column(name = "activation_key", length = 20, unique = true)
-    @JsonIgnore
-    private String activationKey;
-
-    @Size(max = 20)
-    @Column(name = "reset_key", length = 20)
-    @JsonIgnore
-    private String resetKey;
-
-    @Column(name = "reset_date")
-    private Instant resetDate = null;
 
     @ManyToOne
     @JoinColumn(name = "role_name")

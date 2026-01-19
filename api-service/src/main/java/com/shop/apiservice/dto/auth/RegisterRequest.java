@@ -1,6 +1,6 @@
 package com.shop.apiservice.dto.auth;
 
-import com.shop.apiservice.common.constant.MessageKeys;
+import com.shop.shopcommon.constant.MessageKeys;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;

@@ -37,12 +37,15 @@ spring:
           max-active: 8 # Số lượng kết nối tối đa
           max-idle: 8   # Số lượng kết nối nhàn rỗi
 
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: true
 
-api:
-  prefix: /api/v1
 
-domain:
-  protocol: http://localhost:${server.port}
 
 
 jwt:

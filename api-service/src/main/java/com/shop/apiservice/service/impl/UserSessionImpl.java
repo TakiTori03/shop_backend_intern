@@ -1,18 +1,17 @@
 package com.shop.apiservice.service.impl;
 
-import com.shop.apiservice.common.constant.AppConstant;
+import com.shop.shopcommon.constant.AppConstants;
 import com.shop.apiservice.component.JwtTokenUtil;
 import com.shop.apiservice.dto.auth.LoginResponse;
 import com.shop.apiservice.dto.auth.TokenDTO;
-import com.shop.apiservice.dto.auth.UserInfoDTO;
 import com.shop.apiservice.entity.User;
 import com.shop.apiservice.entity.UserSession;
-import com.shop.apiservice.exception.AppException;
-import com.shop.apiservice.exception.ErrorCode;
+import com.shop.shopcommon.exception.AppException;
+import com.shop.shopcommon.exception.ErrorCode;
 import com.shop.apiservice.repository.UserRepository;
 import com.shop.apiservice.repository.UserSessionRepository;
 import com.shop.apiservice.service.UserSessionService;
-import com.shop.apiservice.service.redis.RedisTokenService;
+import com.shop.apiservice.integration.redis.RedisService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -34,7 +33,7 @@ import java.util.List;
 public class UserSessionImpl implements UserSessionService {
     private final UserRepository userRepository;
     private final UserSessionRepository userSessionRepository;
-    private final RedisTokenService redisTokenService;
+    private final RedisService redisTokenService;
     private final JwtTokenUtil jwtTokenUtil;
     private final JwtDecoder jwtDecoder;
 
@@ -49,7 +48,7 @@ public class UserSessionImpl implements UserSessionService {
             userSessionRepository.delete(userSession);}});
 
         //kiem tra so luong session hien tai cua user
-        if(userSessions.size() >= AppConstant.DEFAULT_MAX_TOKEN_NUM){
+        if(userSessions.size() >= AppConstants.DEFAULT_MAX_TOKEN_NUM){
             // Tìm session có ExpiresAt nhỏ nhất (sắp hết hạn nhất)
             UserSession oldestSession = userSessions.stream()
                     .min(Comparator.comparing(UserSession::getExpiresAt))
@@ -157,7 +156,7 @@ public class UserSessionImpl implements UserSessionService {
         return LoginResponse.builder()
                 .accessToken(newTokenDTO.getAccessToken())
                 .refreshToken(newTokenDTO.getRefreshToken())
-                .user(new UserInfoDTO(user))
+//                .user(new UserInfoDTO(user))
                 .build();
     }
 

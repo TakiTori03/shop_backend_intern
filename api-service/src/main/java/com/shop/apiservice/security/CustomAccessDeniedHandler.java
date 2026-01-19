@@ -1,8 +1,8 @@
 package com.shop.apiservice.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.shop.apiservice.dto.ApiResponse;
-import com.shop.apiservice.exception.ErrorCode;
+import com.shop.shopcommon.dto.ApiResponse;
+import com.shop.shopcommon.exception.ErrorCode;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

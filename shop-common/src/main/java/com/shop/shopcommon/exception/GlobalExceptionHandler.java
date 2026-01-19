@@ -1,10 +1,10 @@
-package com.shop.apiservice.exception;
+package com.shop.shopcommon.exception;
 
 
 import com.shop.apiservice.common.constant.MessageKeys;
 import com.shop.apiservice.dto.ApiResponse;
 import com.shop.apiservice.exception.payload.*;
-import lombok.extern.slf4j.Slf4j;
+import com.shop.shopcommon.exception.payload.*;import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;

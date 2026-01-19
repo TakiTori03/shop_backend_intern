@@ -3,7 +3,7 @@ package com.shop.apiservice.component;
 import com.shop.apiservice.dto.auth.TokenDTO;
 import com.shop.apiservice.entity.User;
 import com.shop.apiservice.security.SecurityUtils;
-import com.shop.apiservice.util.RandomUtil;
+import com.shop.shopcommon.util.RandomUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

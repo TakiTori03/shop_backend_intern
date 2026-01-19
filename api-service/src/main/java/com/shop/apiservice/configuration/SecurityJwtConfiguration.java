@@ -3,17 +3,16 @@ package com.shop.apiservice.configuration;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
-import com.shop.apiservice.exception.AppException;
-import com.shop.apiservice.exception.ErrorCode;
+import com.shop.shopcommon.exception.AppException;
+import com.shop.shopcommon.exception.ErrorCode;
 import com.shop.apiservice.repository.UserRepository;
 import com.shop.apiservice.security.SecurityUtils;
-import com.shop.apiservice.service.redis.RedisTokenService;
+import com.shop.apiservice.integration.redis.RedisService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -37,7 +36,7 @@ public class SecurityJwtConfiguration {
     @Value("${jwt.base64-secret}")
     private String jwtKey;
 
-    private final RedisTokenService redisService;
+    private final RedisService redisService;
     private final UserRepository userRepository;
 
     @Bean

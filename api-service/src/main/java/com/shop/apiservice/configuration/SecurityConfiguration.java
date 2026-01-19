@@ -2,7 +2,7 @@ package com.shop.apiservice.configuration;
 
 import com.shop.apiservice.security.CustomAccessDeniedHandler;
 import com.shop.apiservice.security.JwtAuthenticationEntryPoint;
-import org.springframework.beans.factory.annotation.Value;
+import com.shop.shopcommon.constant.AppConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,16 +15,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-import static com.shop.apiservice.common.constant.AppConstant.PUBLIC_API_PATH;
+import static com.shop.shopcommon.constant.AppConstants.PUBLIC_API_PATH;
 
 @Configuration
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfiguration {
-    @Value("${api.prefix}")
-    private String apiPrefix;
-
-    @Value("${domain.protocol}")
-    private String domainProtocol;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -38,19 +33,20 @@ public class SecurityConfiguration {
                 .cors(AbstractHttpConfigurer::disable) // Enable CORS
                 .authorizeHttpRequests(request -> request
                         .requestMatchers(PUBLIC_API_PATH).permitAll()
+                        .requestMatchers(HttpMethod.GET, String.format("%s/auth/registration/confirm/**",
+                                AppConstants.BACKEND_HOST)).permitAll()
                         .requestMatchers(HttpMethod.POST,
-                                String.format("%s/auth/registration", apiPrefix),
-                                String.format("%s/auth/registration/confirm/**",
-                                        apiPrefix),
-                                String.format("%s/auth/login", apiPrefix),
-                                String.format("%s/auth/refresh-token", apiPrefix),
+                                String.format("%s/auth/registration", AppConstants.BACKEND_HOST),
+                                String.format("%s/auth/registration/resend", AppConstants.BACKEND_HOST),
+                                String.format("%s/auth/login", AppConstants.BACKEND_HOST),
+                                String.format("%s/auth/refresh-token", AppConstants.BACKEND_HOST),
                                 String.format("%s/auth/forgot-password",
-                                        apiPrefix))
+                                        AppConstants.BACKEND_HOST))
 
                         .permitAll()
                         .requestMatchers(HttpMethod.PUT,
                                 String.format("%s/auth/reset-password/**",
-                                        apiPrefix))
+                                        AppConstants.BACKEND_HOST))
                         .permitAll()
 
                         // .requestMatchers(AppConstants.ADMIN_API_PATHS)
