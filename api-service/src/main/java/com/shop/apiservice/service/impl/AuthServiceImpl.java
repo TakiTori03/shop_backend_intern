@@ -2,10 +2,10 @@ package com.shop.apiservice.service.impl;
 
 import com.shop.apiservice.common.constant.MessageKeys;
 import com.shop.apiservice.common.constant.RoleKeys;
-import com.shop.apiservice.component.JwtTokenUtil;
+import com.shop.apiservice.dto.auth.LoginResponse;
+import com.shop.apiservice.dto.auth.TokenDTO;
 import com.shop.apiservice.dto.auth.UserInfoDTO;
 import com.shop.apiservice.entity.Role;
-import com.shop.apiservice.entity.Token;
 import com.shop.apiservice.entity.User;
 import com.shop.apiservice.exception.AppException;
 import com.shop.apiservice.exception.ErrorCode;
@@ -14,7 +14,8 @@ import com.shop.apiservice.repository.RoleRepository;
 import com.shop.apiservice.repository.UserRepository;
 import com.shop.apiservice.security.SecurityUtils;
 import com.shop.apiservice.service.AuthService;
-import com.shop.apiservice.service.TokenService;
+import com.shop.apiservice.service.UserSessionService;
+import com.shop.apiservice.service.redis.RedisTokenService;
 import com.shop.apiservice.util.RandomUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,9 +25,13 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
@@ -38,10 +43,10 @@ import java.util.Optional;
 public class AuthServiceImpl implements AuthService {
     private final UserRepository  userRepository;
     private final RoleRepository roleRepository;
-    private final JwtTokenUtil jwtTokenUtil;
+    private final UserSessionService userSessionService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
-    private final TokenService tokenService;
+    private final JwtDecoder jwtDecoder;
 
     @Override
     public User registerUser(UserInfoDTO userDTO, String password) {
@@ -105,25 +110,37 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public Token login(String email, String password) {
-        return checkAndAddToken(email, password);
+    public LoginResponse login(String email, String password, String deviceId) {
+
+        // 1. Xác thực người dùng
+        Authentication authentication;
+        try {
+            UsernamePasswordAuthenticationToken authenticationToken =
+                    new UsernamePasswordAuthenticationToken(email, password);
+            authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        } catch (BadCredentialsException e) {
+            throw new AppException(ErrorCode.EMAIL_PASSWORD_NOT_MATCH);
+        }
+
+        //kiem tra user co ton tai hay khong
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.USER_NOT_FOUND));
+
+        // 2. De UserSession xu ly check so luong session user & tao Token
+        TokenDTO tokenDTO = userSessionService.updatedSessionAndCreateToken(user, deviceId, authentication);
+
+        return LoginResponse.builder()
+                .accessToken(tokenDTO.getAccessToken())
+                .refreshToken(tokenDTO.getRefreshToken())
+                .user(new UserInfoDTO(user))
+                .build();
     }
 
     @Override
-    public Token refreshToken(String refreshToken) {
-        // xac thuc refresh token
-        Token token = tokenService.verifyRefreshToken(refreshToken);
-
-        // lay user
-        User user = token.getUser();
-
-        // xoa token cu
-        tokenService.deleteTokenWithToken(token);
-
-        // tao token moi cung voi refresh token moi
-        Token newToken = createTokenAndSaveForRefresh(user);
-
-        return newToken;
+    public LoginResponse refreshToken(String refreshToken) {
+        //uy quyen cho userSessionService
+        return userSessionService.refreshToken(refreshToken);
     }
 
     @Override
@@ -153,16 +170,16 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void logout(String jwt) {
-        tokenService.deleteTokenWithJwt(jwt);
+    public void logout() {
+        //lay jwt tu Security Context
+        String token = SecurityUtils.getCurrentUserJWT()
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_TOKEN));
+
+        //day xu ly cho userSessionService
+        userSessionService.deleteSessionByToken(token);
+
+
     }
-
-    public Token createTokenAndSaveForRefresh(User user) {
-        String token = jwtTokenUtil.createJwtFromUser(user);
-        return tokenService.addTokenEndRefreshToken(user, token);
-
-    }
-
 
     private boolean removeNonActivatedUser(User existingUser) {
         if (existingUser.getStatus() != 0) {
@@ -173,42 +190,14 @@ public class AuthServiceImpl implements AuthService {
         return true;
     }
 
-    // kiem tra exist email, authenticated , create accesstoken, refreshtoken, save
-    public Token checkAndAddToken(String email, String password) {
-
-        // exists by user
-        User user = getUserWithAuthoritiesByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.USER_NOT_FOUND));
-
-        String token;
-        try {
-            UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(email,
-                    password);
-
-            Authentication authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
-
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            token = jwtTokenUtil.createJwt(authentication);
-        } catch (BadCredentialsException e) {
-            throw new AppException(ErrorCode.EMAIL_PASSWORD_NOT_MATCH);
-        }
-
-        return tokenService.addTokenEndRefreshToken(user, token);
-    }
-
-//    public Token createTokenAndSaveForRefresh(User user) {
-//        String token = jwtTokenUtil.createJwtFromUser(user);
-//        return verificationTokenService.addTokenEndRefreshToken(user, token);
-//
-//    }
 
     @Transactional(readOnly = true)
     public Optional<User> getUserWithAuthorities() {
         return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findByEmail);
     }
 
-    @Transactional(readOnly = true)
-    public Optional<User> getUserWithAuthoritiesByEmail(String email) {
-        return userRepository.findByEmail(email);
-    }
+//    @Transactional(readOnly = true)
+//    public Optional<User> getUserWithAuthoritiesByEmail(String email) {
+//        return userRepository.findByEmail(email);
+//    }
 }

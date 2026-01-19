@@ -1,0 +1,39 @@
+services:
+  redis:
+    image: redis:8.4.0
+    container_name: shop-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass root
+    volumes:
+      - redis_data:/data
+    networks:
+      - shop-network
+
+  mysql:
+    image: mysql:9.5.0
+    container_name: shop_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: shop_db
+      MYSQL_USER: shop_user
+      MYSQL_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    networks:
+      - shop-network
+    healthcheck:
+      test: [ "CMD", "mysqladmin" ,"ping", "-h", "localhost" ]
+      timeout: 5s
+      retries: 10
+
+networks:
+  shop-network:
+    driver: bridge
+
+volumes:
+  redis_data:
+  mysql_data:

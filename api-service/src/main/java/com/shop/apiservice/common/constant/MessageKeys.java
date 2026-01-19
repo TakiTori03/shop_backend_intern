@@ -37,14 +37,10 @@ public class MessageKeys {
     public static final String PRODUCT_PRICE_MIN_REQUIRED = "product_price_min_required";
     public static final String PRODUCT_PRICE_MAX_REQUIRED = "product_price_max_required";
     public static final String USER_ID_REQUIRED = "user_id_required";
-    public static final String TOTAL_MONEY_REQUIRED = "total_money.required";
-    public static final String ORDER_ID_REQUIRED = "order_id.required";
     public static final String NUMBER_OF_PRODUCT_REQUIRED = "number_of_product.required";
     public static final String CATEGORIES_NAME_REQUIRED = "categories_name.required";
 
-    public static final String CART_NOT_FOUND = "cart.not_found";
     public static final String PRODUCT_NOT_FOUND = "product.valid.not_found";
-    public static final String CATEGORY_NOT_FOUND = "category.valid.not_found";
     public static final String ROLE_NOT_FOUND = "role.valid.not_found";
     public static final String USER_ID_LOCKED = "user.is.lock";
     public static final String USER_ID_UNLOCKED = "user.is.unlock";
@@ -53,6 +49,8 @@ public class MessageKeys {
     // token
     public static final String ERROR_REFRESH_TOKEN = "user.refresh_token.failed";
     public static final String TOKEN_NOT_FOUND = "user.token.not_found";
+    public static final String TOKEN_INVALID = "user.token.invalid";
+    public static final String SESSION_NOT_EXISTED = "user.session.not_found";
     public static final String FILES_REQUIRED = "file.required";
     public static final String FILES_IMAGES_SUCCESS = "file.images.success";
     public static final String FILES_IMAGES_FAILED = "file.images.failed";
@@ -68,20 +66,9 @@ public class MessageKeys {
     public static final String RESET_PASSWORD_SUCCESS = "reset.password.success";
     public static final String RESET_PASSWORD_FAILED = "reset.password.failed";
 
-    public static final String UPDATE_CART_SUCCESS = "cart.update.successfully";
-    public static final String UPDATE_CART_FAILED = "cart.update.failed";
-    public static final String CREATE_ORDER_SUCCESS = "order.create.successfully";
-    public static final String CREATE_ORDER_FAILED = "order.create.failed";
-    public static final String CREATE_ORDER_DETAILS_FAILED = "order_details.create.failed";
-    public static final String CREATE_ORDER_DETAILS_SUCCESS = "order_details.create.success";
+
     public static final String CREATE_PRODUCT_SUCCESS = "product.create.successfully";
     public static final String CREATE_PRODUCT_FAILED = "product.create.failed";
-    public static final String CREATE_CATEGORIES_SUCCESS = "category.create.successfully";
-    public static final String CREATE_CATEGORIES_FAILED = "category.create.failed";
-    public static final String UPDATE_CATEGORIES_SUCCESS = "category.update.successfully";
-    public static final String UPDATE_CATEGORIES_FAILED = "category.update.failed";
-    public static final String DELETE_CATEGORIES_SUCCESS = "category.delete.successfully";
-    public static final String DELETE_CATEGORIES_FAILED = "category.delete.failed";
     public static final String DELETE_COMMENT_SUCCESS = "comment.delete.success";
     public static final String DELETE_COMMENT_FAILED = "comment.delete.failed";
 

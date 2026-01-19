@@ -23,4 +23,7 @@ public class LoginRequest {
     @Size(min = PASSWORD_MIN_LENGTH, max = PASSWORD_MAX_LENGTH, message = MessageKeys.PASSWORD_REQUIRED)
     @NotBlank(message = MessageKeys.PASSWORD_REQUIRED)
     private String password;
+
+    @NotBlank
+    private String deviceId;
 }

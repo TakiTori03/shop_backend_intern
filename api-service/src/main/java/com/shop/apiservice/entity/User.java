@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,7 +17,8 @@ import java.util.List;
 
 import static com.shop.apiservice.common.constant.AppConstant.PHONE_NUMBER;
 
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "users")
 public class User extends BaseEntity {
@@ -72,7 +74,6 @@ public class User extends BaseEntity {
     @JsonManagedReference
     private List<Comment> comments = new ArrayList<>();
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "user", orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonIgnore
-    private List<Token> tokens = new ArrayList<>();
+//    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+//    private List<UserSession> sessions = new ArrayList<>();
 }

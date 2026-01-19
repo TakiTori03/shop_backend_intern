@@ -1,7 +1,5 @@
 package com.shop.apiservice.configuration;
 
-
-
 import com.shop.apiservice.security.CustomAccessDeniedHandler;
 import com.shop.apiservice.security.JwtAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Value;

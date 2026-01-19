@@ -25,6 +25,18 @@ spring:
     multipart:
       max-file-size: 10MB # Maximum file size
       max-request-size: 10MB # Maximum request size
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: root
+      connect-timeout: 2000
+      timeout: 1000
+      lettuce:
+        pool:
+          max-active: 8 # Số lượng kết nối tối đa
+          max-idle: 8   # Số lượng kết nối nhàn rỗi
+
 
 api:
   prefix: /api/v1

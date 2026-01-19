@@ -6,12 +6,10 @@ import com.shop.apiservice.common.constant.MessageKeys;
 import com.shop.apiservice.common.constant.ResourceName;
 import com.shop.apiservice.dto.ApiResponse;
 import com.shop.apiservice.dto.auth.*;
-import com.shop.apiservice.entity.Token;
 import com.shop.apiservice.entity.User;
 import com.shop.apiservice.exception.AppException;
 import com.shop.apiservice.exception.ErrorCode;
 import com.shop.apiservice.exception.payload.ResourceNotFoundException;
-import com.shop.apiservice.security.SecurityUtils;
 import com.shop.apiservice.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -55,23 +53,17 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<?>> login( @RequestBody LoginRequest request) {
 
-        Token token = authService.login(request.getEmail(), request.getPassword());
-
-        UserInfoDTO userResponse = new UserInfoDTO(token.getUser());
+       LoginResponse response = authService.login(request.getEmail(), request.getPassword(), request.getDeviceId());
 
         //set beartoken vao header
         HttpHeaders httpHeaders = new HttpHeaders();
-        httpHeaders.setBearerAuth(token.getToken());
+        httpHeaders.setBearerAuth(response.getAccessToken());
 
         return  ResponseEntity.ok()
                 .headers(httpHeaders)
                 .body(ApiResponse.builder()
                 .success(true)
-                .payload(LoginResponse.builder()
-                        .token(token.getToken())
-                        .refreshToken(token.getRefreshToken())
-                        .user(userResponse)
-                        .build())
+                .payload(response)
                         .build());
 
     }
@@ -79,16 +71,11 @@ public class AuthController {
     @PostMapping("/refresh-token")
     public ResponseEntity<ApiResponse<?>> refreshToken(@RequestBody RefreshTokenDTO request) {
 
-        Token newToken = authService.refreshToken(request.getRefreshToken());
-        UserInfoDTO userResponse = new UserInfoDTO(newToken.getUser());
+       LoginResponse response = authService.refreshToken(request.getRefreshToken());
 
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
-                .payload(LoginResponse.builder()
-                        .token(newToken.getToken())
-                        .refreshToken(newToken.getRefreshToken())
-                        .user(userResponse)
-                        .build())
+                .payload(response)
                 .build());
 
     }
@@ -117,11 +104,7 @@ public class AuthController {
 
     @GetMapping("/logout")
     public ResponseEntity<ApiResponse<?>> logout() {
-
-        String jwt = SecurityUtils.getCurrentUserJWT()
-                .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.ACCOUNT_NOT_LOGIN));
-
-        authService.logout(jwt);
+        authService.logout();
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
                 .build());
