@@ -81,31 +81,41 @@ public class AuthController {
 
     }
 
-//    @PostMapping(path = "/forgot-password")
-//    public void forgotPassword(@RequestBody EmailDTO request) {
-//        User user = authService.forgetPassword(request.getEmail()).orElseThrow(
-//                () -> new ResourceNotFoundException(ResourceName.USER, FieldName.EMAIL, request));
-//
-////        mailService.sendPasswordResetMail(user);
-//
-//    }
+    @PostMapping(path = "/forgot-password")
+    public ResponseEntity<ApiResponse<?>> forgotPassword(@RequestBody EmailDTO request) {
+        authService.forgetPassword(request.getEmail());
+        return ResponseEntity.ok(ApiResponse.builder()
+                .success(true)
+                .build());
+    }
 
-//    @PutMapping(path = "/reset-password")
-//    public ResponseEntity<ApiResponse<?>> resetPassword(@RequestBody ForgotPasswordDTO forgotPasswordDTO,
-//                                                        @RequestParam(value = "key") String key) {
-//
-//
-//        authService.resetPassword(forgotPasswordDTO.getNewPassword(),
-//                key).orElseThrow(() -> new ResourceNotFoundException(MessageKeys.USER_NOT_FOUND));
-//
-//        return ResponseEntity.ok(ApiResponse.builder()
-//                .success(true).build());
-//
-//    }
+    @PutMapping(path = "/reset-password")
+    public ResponseEntity<ApiResponse<?>> resetPassword(@RequestBody ForgotPasswordDTO forgotPasswordDTO,
+                                                        @RequestParam(value = "email") String email,
+                                                        @RequestParam(value = "key") String key
+                                                       ) {
+
+
+        authService.resetPassword(forgotPasswordDTO.getNewPassword(),
+                email, key);
+
+        return ResponseEntity.ok(ApiResponse.builder()
+                .success(true).build());
+
+    }
 
     @GetMapping("/logout")
     public ResponseEntity<ApiResponse<?>> logout() {
         authService.logout();
+        return ResponseEntity.ok(ApiResponse.builder()
+                .success(true)
+                .build());
+
+    }
+
+    @GetMapping("/logout-all")
+    public ResponseEntity<ApiResponse<?>> logoutAll() {
+        authService.logoutAllDevices();
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
                 .build());

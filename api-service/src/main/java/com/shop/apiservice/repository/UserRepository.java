@@ -1,6 +1,6 @@
 package com.shop.apiservice.repository;
 
-import com.shop.apiservice.entity.User;
+import com.shop.shopcommon.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

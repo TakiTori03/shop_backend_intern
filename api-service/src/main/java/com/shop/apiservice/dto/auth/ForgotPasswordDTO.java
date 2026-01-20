@@ -9,7 +9,4 @@ import lombok.Setter;
 public class ForgotPasswordDTO {
     @JsonProperty("new_password")
     private String newPassword;
-
-    @JsonProperty("confirm_password")
-    private String confirmPassword;
 }

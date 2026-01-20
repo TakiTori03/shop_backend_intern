@@ -1,8 +1,8 @@
 package com.shop.apiservice.component;
 
 import com.shop.apiservice.dto.auth.TokenDTO;
-import com.shop.apiservice.entity.User;
 import com.shop.apiservice.security.SecurityUtils;
+import com.shop.shopcommon.entity.User;
 import com.shop.shopcommon.util.RandomUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,21 +25,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class JwtTokenUtil {
 
+    private final JwtEncoder jwtEncoder;
     @Value("${jwt.expiration-token}")
     private long tokenValidityInSeconds;
-
     @Value("${jwt.expiration-refresh-token}")
     private long refreshTokenValidityInSeconds;
 
-    private final JwtEncoder jwtEncoder;
-
     public String generateAccessToken(String subject, String authorities, String jti) {
 
-            Instant now = Instant.now();
+        Instant now = Instant.now();
 
-            Instant validity = now.plus(this.tokenValidityInSeconds, ChronoUnit.SECONDS);
+        Instant validity = now.plus(this.tokenValidityInSeconds, ChronoUnit.SECONDS);
 
-            // @formatter:off
+        // @formatter:off
             JwtClaimsSet claims = JwtClaimsSet.builder()
                     .issuedAt(now)
                     .expiresAt(validity)

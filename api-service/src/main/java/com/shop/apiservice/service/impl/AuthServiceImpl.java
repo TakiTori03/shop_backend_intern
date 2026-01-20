@@ -1,24 +1,24 @@
 package com.shop.apiservice.service.impl;
 
-import com.shop.apiservice.integration.kafka.KafkaProducerService;
-import com.shop.apiservice.integration.redis.RedisService;
-import com.shop.shopcommon.constant.ActionType;
-import com.shop.shopcommon.constant.MessageKeys;
-import com.shop.shopcommon.constant.RoleKeys;
 import com.shop.apiservice.dto.auth.LoginResponse;
 import com.shop.apiservice.dto.auth.TokenDTO;
 import com.shop.apiservice.dto.auth.UserInfoDTO;
-import com.shop.apiservice.entity.Role;
-import com.shop.apiservice.entity.User;
-import com.shop.shopcommon.dto.event.NotificationEvent;
-import com.shop.shopcommon.exception.AppException;
-import com.shop.shopcommon.exception.ErrorCode;
-import com.shop.shopcommon.exception.payload.ResourceNotFoundException;
+import com.shop.apiservice.integration.kafka.KafkaProducerService;
+import com.shop.apiservice.integration.redis.RedisService;
 import com.shop.apiservice.repository.RoleRepository;
 import com.shop.apiservice.repository.UserRepository;
 import com.shop.apiservice.security.SecurityUtils;
 import com.shop.apiservice.service.AuthService;
 import com.shop.apiservice.service.UserSessionService;
+import com.shop.shopcommon.constant.ActionType;
+import com.shop.shopcommon.constant.MessageKeys;
+import com.shop.shopcommon.constant.RoleKeys;
+import com.shop.shopcommon.dto.event.NotificationEvent;
+import com.shop.shopcommon.entity.Role;
+import com.shop.shopcommon.entity.User;
+import com.shop.shopcommon.exception.AppException;
+import com.shop.shopcommon.exception.ErrorCode;
+import com.shop.shopcommon.exception.payload.ResourceNotFoundException;
 import com.shop.shopcommon.util.RandomUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,12 +39,12 @@ import java.util.Optional;
 @Slf4j
 @Transactional
 public class AuthServiceImpl implements AuthService {
-    private final UserRepository  userRepository;
+    private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserSessionService userSessionService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
-    private final RedisService redisTokenService;
+    private final RedisService redisService;
     private final KafkaProducerService kafkaProducerService;
 
     @Override
@@ -52,11 +52,10 @@ public class AuthServiceImpl implements AuthService {
     public User registerUser(UserInfoDTO userDTO, String password) {
         userRepository
                 .findByEmail(userDTO.getEmail())
-                .ifPresent(existingUser -> {
-                    boolean removed = removeNonActivatedUser(existingUser);
-                    if (!removed) {
-                        throw new AppException(ErrorCode.USER_EXISTED);
-                    }
+                .ifPresent(user -> {
+                    if (user.getStatus() != 0) throw new AppException(ErrorCode.USER_EXISTED);
+                    userRepository.delete(user);
+                    userRepository.flush();
                 });
 
         User newUser = new User();
@@ -82,7 +81,6 @@ public class AuthServiceImpl implements AuthService {
         newUser.setStatus(0);
 
 
-
         // Set<Role> roles = new HashSet<>();
         Role role = roleRepository.findById(RoleKeys.USER)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.ROLE_NOT_FOUND));
@@ -93,17 +91,10 @@ public class AuthServiceImpl implements AuthService {
 
         //tao activate key & save vao redis
         String activateKey = RandomUtil.generateActivationKey();
-        redisTokenService.saveActionKey(newUser.getEmail(), activateKey, ActionType.ACTIVATED_ACCOUNT);
+        redisService.saveActionKey(newUser.getEmail(), activateKey, ActionType.ACTIVATED_ACCOUNT);
 
         //ban su kien sang kafka de Worker gui email
-        NotificationEvent event = NotificationEvent.builder()
-                .email(newUser.getEmail())
-                .type(ActionType.ACTIVATED_ACCOUNT)
-                .subject("Activate account!")
-                .params(Map.of("key", activateKey))
-                .build();
-
-        kafkaProducerService.sendNotification(event);
+        sendNotification(newUser.getEmail(), activateKey, ActionType.ACTIVATED_ACCOUNT, "Activate account!");
         return newUser;
     }
 
@@ -117,7 +108,7 @@ public class AuthServiceImpl implements AuthService {
             throw new AppException(ErrorCode.ACCOUNT_ACTIVATED);
         }
         // Lấy mã code từ Redis dựa trên email
-        String storedCode = redisTokenService.getValidActionCode(email, ActionType.ACTIVATED_ACCOUNT);
+        String storedCode = redisService.getValidActionCode(email, ActionType.ACTIVATED_ACCOUNT);
 
         //kiem tra tinh hop le
         if (storedCode == null || !storedCode.equals(key)) {
@@ -130,7 +121,7 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(currentUser);
 
         //xoa key trong redis
-        redisTokenService.deleteValidationCode(email, ActionType.ACTIVATED_ACCOUNT);
+        redisService.deleteValidationCode(email, ActionType.ACTIVATED_ACCOUNT);
         log.info("Kích hoạt thành công tài khoản: {} với ID: {}", email, currentUser.getId());
     }
 
@@ -150,17 +141,10 @@ public class AuthServiceImpl implements AuthService {
 
         //tao activate key & save vao redis
         String newActivationKey = RandomUtil.generateActivationKey();
-        redisTokenService.saveActionKey(email, newActivationKey, ActionType.ACTIVATED_ACCOUNT);
+        redisService.saveActionKey(email, newActivationKey, ActionType.ACTIVATED_ACCOUNT);
 
         //ban su kien sang kafka de Worker gui email
-        NotificationEvent event = NotificationEvent.builder()
-                .email(user.getEmail())
-                .subject("Gửi lại mã kích hoạt tài khoản")
-                .type(ActionType.ACTIVATED_ACCOUNT)
-                .params(Map.of("key", newActivationKey))
-                .build();
-
-        kafkaProducerService.sendNotification(event);
+        sendNotification(email, newActivationKey, ActionType.ACTIVATED_ACCOUNT, "Activate account!");
 
         log.info("Đã gửi lại email kích hoạt cho: {}", email);
     }
@@ -183,6 +167,8 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.USER_NOT_FOUND));
 
+        if (user.getStatus() == 0) throw new AppException(ErrorCode.ACCOUNT_NOT_ACTIVED);
+
         // 2. De UserSession xu ly check so luong session user & tao Token
         TokenDTO tokenDTO = userSessionService.updatedSessionAndCreateToken(user, deviceId, authentication);
 
@@ -199,35 +185,71 @@ public class AuthServiceImpl implements AuthService {
         return userSessionService.refreshToken(refreshToken);
     }
 
-//    @Override
-//    public Optional<User> forgetPassword(String email) {
-//        return userRepository
-//                .findByEmail(email)
-//                .filter(user -> user.getStatus() != 0)
-//                .map(user -> {
-//                    user.setResetKey(RandomUtil.generateResetKey());
-//                    user.setResetDate(Instant.now());
-//                    return user;
-//                });
-//    }
+    @Override
+    public void forgetPassword(String email) {
+        //kiem tra user co ton tai hay khong
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-//    @Override
-//    public Optional<User> resetPassword(String newPassword, String key) {
-//        log.debug("Reset user password for reset key {}", key);
-//        return userRepository
-//                .findOneByResetKey(key)
-//                .filter(user -> user.getResetDate().isAfter(Instant.now().minus(1, ChronoUnit.DAYS)))
-//                .map(user -> {
-//                    user.setPassword(passwordEncoder.encode(newPassword));
-//                    user.setResetKey(null);
-//                    user.setResetDate(null);
-//                    return user;
-//                });
-//    }
+        //kiem tra user da kich hoat hay chua
+        if (currentUser.getStatus() == 0) {
+            throw new AppException(ErrorCode.ACCOUNT_NOT_ACTIVED);
+        }
+
+        //neu da co key reset trong redis
+        if (redisService.getValidActionCode(email, ActionType.RESET_PASSWORD) != null) {
+            throw new AppException(ErrorCode.RESET_TOKEN_ALREADY_SENT);
+        }
+
+        //tao reset key & save vao redis
+        String resetKey = RandomUtil.generateResetKey();
+        redisService.saveActionKey(email, resetKey, ActionType.RESET_PASSWORD);
+
+
+        //ban su kien sang kafka de Worker gui email
+        sendNotification(email, resetKey, ActionType.RESET_PASSWORD, "Reset password!");
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(String newPassword, String email, String key) {
+        log.debug("Reset user password for user with email: {}", email);
+
+        //kiem tra key co hop le hay khong
+        if (!redisService.getValidActionCode(email, ActionType.RESET_PASSWORD).equals(key)) {
+            throw new AppException(ErrorCode.INVALID_KEY);
+        }
+
+        //kiem tra user co ton tai hay khong
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        //kiem tra account da kich hoat hay chua
+        if (currentUser.getStatus() == 0) {
+            throw new AppException(ErrorCode.ACCOUNT_NOT_ACTIVED);
+        }
+
+        //ma hoa mat khau moi
+        String encryptedPassword = passwordEncoder.encode(newPassword);
+
+        //cap nhat mat khau
+        currentUser.setPassword(encryptedPassword);
+        userRepository.save(currentUser);
+
+        log.info("Reset password successful for user with email: {}", email);
+
+        //xoa key trong redis
+        redisService.deleteValidationCode(email, ActionType.RESET_PASSWORD);
+
+        //invalid All Session User
+        userSessionService.deleteALlSessionsByUserId(currentUser.getId());
+        log.info("All sessions invalidated for user with email: {}", email);
+
+    }
 
     @Override
     public void logout() {
-        //lay jwt tu Security Context
+        //lay jwt tu SecurityContext
         String token = SecurityUtils.getCurrentUserJWT()
                 .orElseThrow(() -> new AppException(ErrorCode.INVALID_TOKEN));
 
@@ -237,19 +259,26 @@ public class AuthServiceImpl implements AuthService {
 
     }
 
-    private boolean removeNonActivatedUser(User existingUser) {
-        if (existingUser.getStatus() != 0) {
-            return false;
-        }
-        userRepository.delete(existingUser);
-        userRepository.flush();
-        return true;
+    @Override
+    public void logoutAllDevices() {
+        User currentUser = getUserWithAuthorities().orElseThrow(() -> new AppException(ErrorCode.INVALID_TOKEN));
+        userSessionService.deleteALlSessionsByUserId(currentUser.getId());
     }
 
 
     @Transactional(readOnly = true)
     public Optional<User> getUserWithAuthorities() {
         return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findByEmail);
+    }
+
+    private void sendNotification(String email, String key, ActionType type, String subject) {
+        NotificationEvent event = NotificationEvent.builder()
+                .email(email)
+                .type(type)
+                .subject(subject)
+                .params(Map.of("key", key))
+                .build();
+        kafkaProducerService.sendNotification(event);
     }
 
 //    @Transactional(readOnly = true)

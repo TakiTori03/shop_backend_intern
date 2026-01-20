@@ -34,19 +34,19 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(request -> request
                         .requestMatchers(PUBLIC_API_PATH).permitAll()
                         .requestMatchers(HttpMethod.GET, String.format("%s/auth/registration/confirm/**",
-                                AppConstants.BACKEND_HOST)).permitAll()
+                                AppConstants.BACKEND_PREFIX)).permitAll()
                         .requestMatchers(HttpMethod.POST,
-                                String.format("%s/auth/registration", AppConstants.BACKEND_HOST),
-                                String.format("%s/auth/registration/resend", AppConstants.BACKEND_HOST),
-                                String.format("%s/auth/login", AppConstants.BACKEND_HOST),
-                                String.format("%s/auth/refresh-token", AppConstants.BACKEND_HOST),
+                                String.format("%s/auth/registration", AppConstants.BACKEND_PREFIX),
+                                String.format("%s/auth/registration/resend", AppConstants.BACKEND_PREFIX),
+                                String.format("%s/auth/login", AppConstants.BACKEND_PREFIX),
+                                String.format("%s/auth/refresh-token", AppConstants.BACKEND_PREFIX),
                                 String.format("%s/auth/forgot-password",
-                                        AppConstants.BACKEND_HOST))
+                                        AppConstants.BACKEND_PREFIX))
 
                         .permitAll()
                         .requestMatchers(HttpMethod.PUT,
                                 String.format("%s/auth/reset-password/**",
-                                        AppConstants.BACKEND_HOST))
+                                        AppConstants.BACKEND_PREFIX))
                         .permitAll()
 
                         // .requestMatchers(AppConstants.ADMIN_API_PATHS)
