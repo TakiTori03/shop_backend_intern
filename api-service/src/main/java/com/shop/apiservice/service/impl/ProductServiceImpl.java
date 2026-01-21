@@ -1,9 +1,9 @@
 package com.shop.apiservice.service.impl;
 
-import com.shop.apiservice.dto.product.ClientProductDetailResponse;
-import com.shop.apiservice.dto.product.ClientProductReponse;
+import com.shop.apiservice.dto.client.ClientProductDetailResponse;
+import com.shop.apiservice.dto.client.ClientProductReponse;
 import com.shop.apiservice.integration.redis.RedisService;
-import com.shop.apiservice.mapper.ClientProductMapper;
+import com.shop.apiservice.mapper.client.ClientProductMapper;
 import com.shop.apiservice.repository.ProductRepository;
 import com.shop.apiservice.repository.specification.ProductSpecs;
 import com.shop.apiservice.service.ProductService;
@@ -60,7 +60,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug));
 
-        redisService.incrementViewCount(slug);
+        redisService.incrementViewCount(product.getSku());
 
         return clientProductMapper.toDetailResponse(product);
     }

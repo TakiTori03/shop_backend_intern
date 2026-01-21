@@ -15,12 +15,12 @@ public class KafkaProducerService {
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public void sendNotification(NotificationEvent event) {
-        log.info("Bắt đầu gửi message tới Kafka cho email: {}", event.getEmail());
+        log.info("Bắt đầu gửi message tới Kafka cho email: {}", event.email());
         kafkaTemplate.send(KafkaTopics.NOTIFICATION_TOPIC, event);
     }
 
     public void sendProductViewEvent(ViewCountEvent event) {
-        log.info("Gửi view count event cho slug: {} với {} lượt xem", event.getSlug(), event.getViews());
+        log.info("Gửi view count event cho sku: {} với {} lượt xem", event.sku(), event.views());
         kafkaTemplate.send(KafkaTopics.VIEWCOUNT_TOPIC, event);
     }
 }

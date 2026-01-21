@@ -18,7 +18,7 @@ public class ProductViewBufferTask {
     private final RedisService redisService;
     private final KafkaProducerService kafkaProducer;
 
-    @Scheduled(fixedRate = 10000)
+    @Scheduled(fixedRate = 60000)
     public void flushViewCountToKafka() {
         try {
             Set<String> keys = redisService.getAllViewCountKeys();
@@ -26,13 +26,13 @@ public class ProductViewBufferTask {
             log.info("Bắt đầu flush view count cho {} sản phẩm từ Redis sang Kafka", keys.size());
             for (String key : keys) {
                 try {
-                    String slug = key.replace(RedisKeys.VIEW_COUNT_KEY, "");
+                    String sku = key.replace(RedisKeys.VIEW_COUNT_KEY, "");
                     Long views = redisService.getViewCountAndClear(key);
 
                     if (views != null && views > 0) {
                         // Đẩy vào Kafka để Service khác xử lý ghi xuống DB
-                        log.debug("Flushing view count {} for product {}", views, slug);
-                        kafkaProducer.sendProductViewEvent(new ViewCountEvent(slug, views));
+                        log.debug("Flushing view count {} for product {}", views, sku);
+                        kafkaProducer.sendProductViewEvent(new ViewCountEvent(sku, views));
                     }
 
                 } catch (Exception e) {

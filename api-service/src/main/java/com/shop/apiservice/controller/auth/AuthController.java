@@ -1,10 +1,10 @@
-package com.shop.apiservice.controller;
+package com.shop.apiservice.controller.auth;
 
 import com.shop.apiservice.dto.auth.*;
+import com.shop.apiservice.service.AuthService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.dto.ApiResponse;
-import com.shop.apiservice.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,8 +23,8 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/registration")
-    public ResponseEntity<ApiResponse<?>> registerAccount(@RequestBody RegisterRequest request){
-       authService.registerUser(request, request.getPassword());
+    public ResponseEntity<ApiResponse<?>> registerAccount(@RequestBody RegisterRequest request) {
+        authService.registerUser(request, request.getPassword());
 
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
@@ -52,19 +52,19 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<?>> login( @RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse<?>> login(@RequestBody LoginRequest request) {
 
-       LoginResponse response = authService.login(request.getEmail(), request.getPassword(), request.getDeviceId());
+        LoginResponse response = authService.login(request.getEmail(), request.getPassword(), request.getDeviceId());
 
         //set beartoken vao header
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.setBearerAuth(response.getAccessToken());
 
-        return  ResponseEntity.ok()
+        return ResponseEntity.ok()
                 .headers(httpHeaders)
                 .body(ApiResponse.builder()
-                .success(true)
-                .payload(response)
+                        .success(true)
+                        .payload(response)
                         .build());
 
     }
@@ -72,7 +72,7 @@ public class AuthController {
     @PostMapping("/refresh-token")
     public ResponseEntity<ApiResponse<?>> refreshToken(@RequestBody RefreshTokenDTO request) {
 
-       LoginResponse response = authService.refreshToken(request.getRefreshToken());
+        LoginResponse response = authService.refreshToken(request.getRefreshToken());
 
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
@@ -93,7 +93,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse<?>> resetPassword(@RequestBody ForgotPasswordDTO forgotPasswordDTO,
                                                         @RequestParam(value = "email") String email,
                                                         @RequestParam(value = "key") String key
-                                                       ) {
+    ) {
 
 
         authService.resetPassword(forgotPasswordDTO.getNewPassword(),

@@ -107,8 +107,8 @@ public class RedisService {
         redisTemplate.delete(prefix + email);
     }
 
-    public void incrementViewCount(String slug) {
-        String key = RedisKeys.VIEW_COUNT_KEY + slug;
+    public void incrementViewCount(String sku) {
+        String key = RedisKeys.VIEW_COUNT_KEY + sku;
         redisTemplate.opsForValue().increment(key);
     }
 

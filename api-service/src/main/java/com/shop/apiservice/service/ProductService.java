@@ -1,7 +1,7 @@
 package com.shop.apiservice.service;
 
-import com.shop.apiservice.dto.product.ClientProductDetailResponse;
-import com.shop.apiservice.dto.product.ClientProductReponse;
+import com.shop.apiservice.dto.client.ClientProductDetailResponse;
+import com.shop.apiservice.dto.client.ClientProductReponse;
 import org.springframework.data.domain.Page;
 
 public interface ProductService {

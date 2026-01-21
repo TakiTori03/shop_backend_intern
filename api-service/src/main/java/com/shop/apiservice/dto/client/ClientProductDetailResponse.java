@@ -1,4 +1,4 @@
-package com.shop.apiservice.dto.product;
+package com.shop.apiservice.dto.client;
 
 import lombok.Data;
 
@@ -15,8 +15,8 @@ public class ClientProductDetailResponse {
     private String description;
     private List<String> productImgs;
     private Integer productStock;
-    private String category;
-    private String brand;
+    //    private String category;
+//    private String brand;
     private Long viewCount;
     private Integer status;
 }

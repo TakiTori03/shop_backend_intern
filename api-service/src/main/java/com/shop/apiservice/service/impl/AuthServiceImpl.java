@@ -3,7 +3,6 @@ package com.shop.apiservice.service.impl;
 import com.shop.apiservice.dto.auth.LoginResponse;
 import com.shop.apiservice.dto.auth.TokenDTO;
 import com.shop.apiservice.dto.auth.UserInfoDTO;
-import com.shop.apiservice.integration.kafka.KafkaProducerService;
 import com.shop.apiservice.integration.redis.RedisService;
 import com.shop.apiservice.repository.RoleRepository;
 import com.shop.apiservice.repository.UserRepository;
@@ -22,6 +21,7 @@ import com.shop.shopcommon.exception.payload.ResourceNotFoundException;
 import com.shop.shopcommon.util.RandomUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
@@ -45,7 +45,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
     private final RedisService redisService;
-    private final KafkaProducerService kafkaProducerService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -272,13 +272,13 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private void sendNotification(String email, String key, ActionType type, String subject) {
-        NotificationEvent event = NotificationEvent.builder()
-                .email(email)
-                .type(type)
-                .subject(subject)
-                .params(Map.of("key", key))
-                .build();
-        kafkaProducerService.sendNotification(event);
+        // Phát sự kiện nội bộ thay vì gọi trực tiếp Kafka
+        eventPublisher.publishEvent(new NotificationEvent(
+                email,
+                subject,
+                type,
+                Map.of("key", key)
+        ));
     }
 
 //    @Transactional(readOnly = true)

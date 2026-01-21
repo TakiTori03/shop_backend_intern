@@ -1,8 +1,8 @@
-package com.shop.apiservice.controller;
+package com.shop.apiservice.controller.client;
 
 import com.shop.apiservice.dto.ListResponse;
-import com.shop.apiservice.dto.product.ClientProductDetailResponse;
-import com.shop.apiservice.dto.product.ClientProductReponse;
+import com.shop.apiservice.dto.client.ClientProductDetailResponse;
+import com.shop.apiservice.dto.client.ClientProductReponse;
 import com.shop.apiservice.service.ProductService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.dto.ApiResponse;
