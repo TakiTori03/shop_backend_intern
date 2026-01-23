@@ -7,9 +7,10 @@ import com.shop.apiservice.integration.redis.RedisService;
 import com.shop.apiservice.repository.RoleRepository;
 import com.shop.apiservice.repository.UserRepository;
 import com.shop.apiservice.security.SecurityUtils;
-import com.shop.apiservice.service.AuthService;
+import com.shop.apiservice.service.UserService;
 import com.shop.apiservice.service.UserSessionService;
 import com.shop.shopcommon.constant.ActionType;
+import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.constant.RoleKeys;
 import com.shop.shopcommon.dto.event.NotificationEvent;
@@ -38,7 +39,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
-public class AuthServiceImpl implements AuthService {
+public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserSessionService userSessionService;
@@ -53,12 +54,12 @@ public class AuthServiceImpl implements AuthService {
         userRepository
                 .findByEmail(userDTO.getEmail())
                 .ifPresent(user -> {
-                    if (user.getStatus() != 0) throw new AppException(ErrorCode.USER_EXISTED);
-                    userRepository.delete(user);
-                    userRepository.flush();
-                });
+                            throw new AppException(ErrorCode.USER_EXISTED);
+                        }
+                );
 
         User newUser = new User();
+
         //hash  plaintext password
         String encryptedPassword = passwordEncoder.encode(password);
 
@@ -66,26 +67,19 @@ public class AuthServiceImpl implements AuthService {
 
         newUser.setPassword(encryptedPassword);
 
-        if (userDTO.getName() != null) {
-            newUser.setName(userDTO.getName());
-        }
-        if (userDTO.getPhoneNumber() != null) {
-            newUser.setPhoneNumber(userDTO.getPhoneNumber());
-        }
-        // config image url
-        if (userDTO.getAvatar() != null) {
-            newUser.setAvatar(userDTO.getAvatar());
-        }
+        newUser.setName(userDTO.getName());
+
+        newUser.setAvatar(AppConstants.DEFAULT_AVATAR);
 
         // new user is not active
         newUser.setStatus(0);
-
 
         // Set<Role> roles = new HashSet<>();
         Role role = roleRepository.findById(RoleKeys.USER)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.ROLE_NOT_FOUND));
 
         newUser.setRole(role);
+
         userRepository.save(newUser);
         log.debug("Created Information for User: {}", newUser);
 
@@ -93,7 +87,7 @@ public class AuthServiceImpl implements AuthService {
         String activateKey = RandomUtil.generateActivationKey();
         redisService.saveActionKey(newUser.getEmail(), activateKey, ActionType.ACTIVATED_ACCOUNT);
 
-        //ban su kien sang kafka de Worker gui email
+        //ban su kien sang sang EventBridge
         sendNotification(newUser.getEmail(), activateKey, ActionType.ACTIVATED_ACCOUNT, "Activate account!");
         return newUser;
     }
@@ -175,7 +169,7 @@ public class AuthServiceImpl implements AuthService {
         return LoginResponse.builder()
                 .accessToken(tokenDTO.getAccessToken())
                 .refreshToken(tokenDTO.getRefreshToken())
-//                .user(new UserInfoDTO(user))
+                .user(new UserInfoDTO(user))
                 .build();
     }
 

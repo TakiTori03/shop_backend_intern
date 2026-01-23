@@ -1,4 +1,4 @@
-package com.shop.apiservice.dto;
+package com.shop.shopcommon.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;

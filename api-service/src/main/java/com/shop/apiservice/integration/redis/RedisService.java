@@ -3,26 +3,31 @@ package com.shop.apiservice.integration.redis;
 import com.shop.shopcommon.constant.ActionType;
 import com.shop.shopcommon.constant.RedisKeys;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class RedisService {
 
 
     private final RedisTemplate<String, Object> redisTemplate;
+    private final Random random = new Random();
 
-    /**
-     * Lưu Refresh Token kèm thiết bị
-     * TTL = thời gian sống của Refresh Token (vd: 30 ngày)
-     */
+    // ========================================================================
+    // AUTHENTICATION & SESSIONS
+    // ========================================================================
     public void saveRefreshToken(Long userId, String deviceId, String token, Instant expiresAt) {
         //  Key chính dùng để tìm kiếm khi Refresh (Token là Key)
         String tokenKey = RedisKeys.REFRESH_TOKEN_PREFIX + token;
@@ -45,10 +50,7 @@ public class RedisService {
         }
     }
 
-    /**
-     * Đưa Access Token vào Blacklist khi Logout
-     * TTL = thời gian còn lại của Access Token (vd: 15 phút)
-     */
+
     public void blacklistToken(String jti, long remainingSeconds) {
         String key = RedisKeys.BLACKLIST_PREFIX + jti;
         redisTemplate.opsForValue().set(key, "revoked", remainingSeconds, TimeUnit.SECONDS);
@@ -71,9 +73,7 @@ public class RedisService {
         redisTemplate.delete(userSetKey);
     }
 
-    /**
-     * Kiểm tra Token có nằm trong danh sách đen không
-     */
+
     public boolean isBlacklisted(String jti) {
         return Boolean.TRUE.equals(redisTemplate.hasKey(RedisKeys.BLACKLIST_PREFIX + jti));
     }
@@ -87,10 +87,14 @@ public class RedisService {
         redisTemplate.opsForSet().remove(userSetKey, token);
     }
 
+    //get refreshToken value cache
     public String getStoredValue(String token) {
         return (String) redisTemplate.opsForValue().get(RedisKeys.REFRESH_TOKEN_PREFIX + token);
     }
 
+    // ========================================================================
+    // ACTION KEYS (OTP, Activation, Reset Password)
+    // ========================================================================
     public void saveActionKey(String email, String code, ActionType actionType) {
         String key = actionType == ActionType.ACTIVATED_ACCOUNT ? RedisKeys.ACTIVATE_KEY_PREFIX + email : RedisKeys.RESET_KEY_PREFIX + email;
 
@@ -107,8 +111,11 @@ public class RedisService {
         redisTemplate.delete(prefix + email);
     }
 
-    public void incrementViewCount(String sku) {
-        String key = RedisKeys.VIEW_COUNT_KEY + sku;
+    // ========================================================================
+    // View Count Feature
+    // ========================================================================
+    public void incrementViewCount(String slug) {
+        String key = RedisKeys.VIEW_COUNT_KEY + slug;
         redisTemplate.opsForValue().increment(key);
     }
 
@@ -116,13 +123,54 @@ public class RedisService {
         return redisTemplate.keys(RedisKeys.VIEW_COUNT_KEY + "*");
     }
 
-    public Long getViewCountAndClear(String key) {
+    public Long getViewCount(String slug) {
+        String key = RedisKeys.VIEW_COUNT_KEY + slug;
         Object value = redisTemplate.opsForValue().get(key);
         if (value != null) {
-            // Xóa key để lượt xem không bị cộng dồn lặp lại ở chu kỳ sau
-            redisTemplate.delete(key);
             return Long.valueOf(value.toString());
         }
         return 0L;
+    }
+
+    // ========================================================================
+    // PRODUCT & CATEGORY CACHING
+    // ========================================================================
+    public void saveProductDetail(String slug, Object productResponse) {
+        String key = RedisKeys.PRODUCT_DETAIL_PREFIX + slug;
+        long ttl = "NULL".equals(productResponse) ? 10 : (1440 + random.nextInt(60));
+        redisTemplate.opsForValue().set(key, productResponse, ttl, TimeUnit.MINUTES);
+    }
+
+    public Object getCachedProduct(String slug) {
+        return redisTemplate.opsForValue().get(RedisKeys.PRODUCT_DETAIL_PREFIX + slug);
+    }
+
+    public void clearProductRelatedCache(String slug) {
+
+        redisTemplate.delete(RedisKeys.PRODUCT_DETAIL_PREFIX + slug);
+        String pattern = RedisKeys.PRODUCT_LIST_PREFIX + "*";
+        scanAndDelete(pattern);
+
+        log.info("Cache cleared for slug: {} and pattern: {}", slug, pattern);
+    }
+
+    public void saveProductList(Object listResponse) {
+        redisTemplate.opsForValue().set(RedisKeys.PRODUCT_LIST_PREFIX, listResponse, 60, TimeUnit.MINUTES);
+    }
+
+    public Object getCachedProductList() {
+        return redisTemplate.opsForValue().get(RedisKeys.PRODUCT_LIST_PREFIX);
+    }
+
+    private void scanAndDelete(String pattern) {
+        ScanOptions options = ScanOptions.scanOptions().match(pattern).count(100).build();
+        redisTemplate.executeWithStickyConnection(connection -> {
+            try (Cursor<byte[]> cursor = connection.keyCommands().scan(options)) {
+                while (cursor.hasNext()) {
+                    connection.keyCommands().del(cursor.next());
+                }
+            }
+            return null;
+        });
     }
 }

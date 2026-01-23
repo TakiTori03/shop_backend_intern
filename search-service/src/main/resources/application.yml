@@ -1,0 +1,26 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: search-service
+
+  elasticsearch:
+    # N?u deploy lên Docker, ??i thành http://shop-elasticsearch:9200
+    uris: http://localhost:9200
+    connection-timeout: 5s
+    socket-timeout: 30s
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Ho_Chi_Minh
+
+
+logging:
+  level:
+    root: info
+    com.shop.searchservice: debug
+    # Trace log ?? xem chính xác câu query JSON mà Spring g?i lên Elasticsearch
+    org.springframework.data.elasticsearch.client.WIRE: trace
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - [SEARCH-SERVICE] - %msg%n"

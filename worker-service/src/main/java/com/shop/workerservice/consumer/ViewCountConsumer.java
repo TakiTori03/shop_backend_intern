@@ -1,0 +1,26 @@
+package com.shop.workerservice.consumer;
+
+import com.shop.shopcommon.constant.KafkaTopics;
+import com.shop.shopcommon.dto.event.ViewCountEvent;
+import com.shop.workerservice.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class ViewCountConsumer {
+
+    private final ProductRepository productRepository;
+
+    @KafkaListener(topics = KafkaTopics.VIEWCOUNT_TOPIC, groupId = "shop-worker-group")
+    @Transactional
+    public void handleProductView(ViewCountEvent event) {
+        log.info("Consumer: Nhận event cap nhat {} view cho slug: {}", event.view(), event.slug());
+
+        productRepository.updateViewCount(event.slug(), event.view());
+    }
+}

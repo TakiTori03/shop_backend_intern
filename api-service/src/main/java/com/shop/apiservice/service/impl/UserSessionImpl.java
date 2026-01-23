@@ -117,10 +117,6 @@ public class UserSessionImpl implements UserSessionService {
     @Override
     @Transactional
     public void deleteALlSessionsByUserId(Long userId) {
-        //kiem tra user co ton tai hay khong
-        if (!userRepository.existsById(userId)) {
-            throw new AppException(ErrorCode.USER_NOT_EXISTED);
-        }
 
         //lay toan bo session hien tai cua user
         List<UserSession> sessions = userSessionRepository.findByUserId(userId);

@@ -38,7 +38,7 @@ spring:
           max-idle: 8   # Số lượng kết nối nhàn rỗi
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: localhost:9094
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

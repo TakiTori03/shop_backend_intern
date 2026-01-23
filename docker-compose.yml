@@ -1,18 +1,9 @@
 services:
-  redis:
-    image: redis:8.4.0
-    container_name: shop-redis
-    ports:
-      - "6379:6379"
-    command: redis-server --appendonly yes --requirepass root
-    volumes:
-      - redis_data:/data
-    networks:
-      - shop-network
-
+  # --- DATABASE: Lưu trữ dữ liệu chính chủ ---
   mysql:
-    image: mysql:9.5.0
+    image: mysql:9.1.0
     container_name: shop-mysql
+    restart: always
     ports:
       - "3306:3306"
     environment:
@@ -25,31 +16,42 @@ services:
     networks:
       - shop-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
 
+  # --- CACHE: Tăng tốc độ truy vấn sản phẩm ---
+  redis:
+    image: redis:7.4-alpine
+    container_name: shop-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass root --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - shop-network
+
+  # --- MESSAGE BROKER: Xử lý bất đồng bộ (Async) ---
   kafka:
     image: apache/kafka:3.8.0
     container_name: shop-kafka
     ports:
-      - "9092:9092"
+      - "9094:9094" # Cổng kết nối từ App chạy local (IntelliJ)
     environment:
-      # Định danh Node và kích hoạt KRaft (không cần Zookeeper)
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: 'broker,controller'
       KAFKA_CONTROLLER_QUORUM_VOTERS: '1@localhost:9093'
-
-      # Cấu hình Listeners
-      KAFKA_LISTENERS: 'PLAINTEXT://:9092,CONTROLLER://:9093'
-      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://localhost:9092'
+      # Listeners cấu hình song song để app trong và ngoài docker đều dùng được
+      KAFKA_LISTENERS: 'INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:9093'
+      KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka:9092,EXTERNAL://localhost:9094'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT'
       KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT'
-      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
-
-      # Tối ưu cho môi trường Dev
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+      # Tối ưu cho môi trường Dev 1 node
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
     networks:
@@ -59,20 +61,49 @@ services:
     image: provectuslabs/kafka-ui:latest
     container_name: shop-kafka-ui
     ports:
-      - "8090:8090"
+      - "8080:8090"
     environment:
       KAFKA_CLUSTERS_0_NAME: shop-cluster
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      AUTH_TYPE: DISABLED
     networks:
       - shop-network
     depends_on:
       - kafka
+
+  # --- SEARCH ENGINE: Tìm kiếm sản phẩm nâng cao ---
+  elasticsearch:
+    image: elasticsearch:8.15.0
+    container_name: shop-elasticsearch
+    restart: always
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false # Tắt để dev nhanh, không cần setup SSL phức tạp
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m" # Giới hạn RAM 512MB
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - shop-network
+
+  kibana:
+    image: kibana:8.15.0
+    container_name: shop-kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    networks:
+      - shop-network
+    depends_on:
+      - elasticsearch
 
 networks:
   shop-network:
     driver: bridge
 
 volumes:
-  redis_data:
   mysql_data:
-  kafka_data:
+  redis_data:
+  es_data:

@@ -1,4 +1,4 @@
-package com.shop.apiservice.common.constant;
+package com.shop.shopcommon.constant;
 
 public class MessageKeys {
     // login
@@ -27,6 +27,7 @@ public class MessageKeys {
     // validation
     public static final String ERROR_MESSAGE = "message.error";
     public static final String EMAIL_REQUIRED = "email.required";
+    public static final String PARAM_REQUIRED = "param.required";
     public static final String PASSWORD_REQUIRED = "password.required";
     public static final String RETYPE_PASSWORD_REQUIRED = "retype_password.required";
     public static final String ROLE_REQUIRED = "role_required";
@@ -39,13 +40,18 @@ public class MessageKeys {
     public static final String USER_ID_REQUIRED = "user_id_required";
     public static final String NUMBER_OF_PRODUCT_REQUIRED = "number_of_product.required";
     public static final String CATEGORIES_NAME_REQUIRED = "categories_name.required";
+    public static final String Product_SKU_EXISTED = "product_sku_existed";
+
 
     public static final String PRODUCT_NOT_FOUND = "product.valid.not_found";
     public static final String ROLE_NOT_FOUND = "role.valid.not_found";
     public static final String USER_ID_LOCKED = "user.is.lock";
     public static final String USER_ID_UNLOCKED = "user.is.unlock";
     public static final String REFRESH_TOKEN_SUCCESS = "refresh.token.success";
-    public static final String ACCOUNT_NOT_ACTIVED = "account.not.actived";
+    public static final String ACCOUNT_NOT_ACTIVATED = "account.not.actived";
+    public static final String ACCOUNT_ACTIVATED = "account.activated";
+    public static final String ACCOUNT_RESEND_ACTIVATEDKEY_SUCCESS = "account.resend.activated_key.success";
+    public static final String ACCOUNT_RESETKEY_ALREADY_SENT = "account.reset_key.already.sent";
     // token
     public static final String ERROR_REFRESH_TOKEN = "user.refresh_token.failed";
     public static final String TOKEN_NOT_FOUND = "user.token.not_found";

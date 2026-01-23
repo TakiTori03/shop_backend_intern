@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${subject}">Tiêu đề</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+<body>
+<p>Chào bạn,</p>
+<p>Vui lòng kích hoạt tài khoản Shop của bạn bằng cách nhấn vào liên kết bên dưới:</p>
+
+<a th:with="activationUrl=@{|${baseUrl}${prefix}/auth/registration/confirm?email=${email}&key=${key}|}"
+   th:href="${activationUrl}"
+   style="background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
+    Kích hoạt tài khoản
+</a>
+
+<p>Hoặc copy liên kết này vào trình duyệt:</p>
+<p th:text="@{|${baseUrl}${prefix}/auth/registration/confirm?email=${email}&key=${key}|}"></p>
+
+<p>Trân trọng,<br/>Đội ngũ Shop.</p>
+</body>
+</html>

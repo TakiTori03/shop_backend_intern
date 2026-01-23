@@ -1,8 +1,11 @@
-package com.shop.apiservice.common.constant;
+package com.shop.shopcommon.constant;
 
 public interface ResourceName {
-    String REVIEW = "Review";
     String PRODUCT = "Product";
     String USER = "User";
+    String CATEGORY = "Category";
+    String BRAND = "Brand";
+    String ROLE = "Role";
+    String REVIEW = "Review";
 
 }

@@ -1,4 +1,4 @@
-package com.shop.apiservice.entity;
+package com.shop.shopcommon.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Column;
@@ -17,17 +17,16 @@ import java.time.Instant;
 @Getter
 @Setter
 @EntityListeners(AuditingEntityListener.class)
-@JsonIgnoreProperties(value = { "createdDate", "lastModifiedDate" }, allowGetters = true)
+@JsonIgnoreProperties(value = {"createdDate", "lastModifiedDate"}, allowGetters = true)
 public abstract class AuditingEntity<T> implements Serializable {
-
-    public abstract T getId();
 
     @CreatedDate
     @Column(name = "created_at", updatable = false)
     private Instant createdAt = Instant.now();
-
     @LastModifiedDate
     @Column(name = "updated_at")
     private Instant updatedAt = Instant.now();
+
+    public abstract T getId();
 
 }

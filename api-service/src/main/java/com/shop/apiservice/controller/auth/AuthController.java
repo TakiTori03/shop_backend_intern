@@ -1,13 +1,14 @@
 package com.shop.apiservice.controller.auth;
 
 import com.shop.apiservice.dto.auth.*;
-import com.shop.apiservice.service.AuthService;
+import com.shop.apiservice.service.UserService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.dto.ApiResponse;
+import com.shop.shopcommon.exception.AppException;
+import com.shop.shopcommon.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,14 +18,13 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
-@Slf4j
 public class AuthController {
 
-    private final AuthService authService;
+    private final UserService userService;
 
     @PostMapping("/registration")
     public ResponseEntity<ApiResponse<?>> registerAccount(@RequestBody RegisterRequest request) {
-        authService.registerUser(request, request.getPassword());
+        userService.registerUser(request, request.getPassword());
 
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
@@ -34,7 +34,7 @@ public class AuthController {
 
     @PostMapping("/registration/resend")
     public ResponseEntity<ApiResponse<?>> resendActivation(@RequestBody EmailDTO request) {
-        authService.resendActivationKey(request.getEmail());
+        userService.resendActivationKey(request.getEmail());
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
                 .message(MessageKeys.ACCOUNT_RESEND_ACTIVATEDKEY_SUCCESS)
@@ -45,7 +45,7 @@ public class AuthController {
     public void activateAccount(@RequestParam(value = "email") String email, @RequestParam(value = "key") String key, HttpServletResponse response)
             throws IOException {
 
-        authService.activateRegistration(email, key);
+        userService.activateRegistration(email, key);
 
         // Redirect to the login page on the frontend
         response.sendRedirect(AppConstants.FRONTEND_HOST + "/login");
@@ -54,7 +54,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<?>> login(@RequestBody LoginRequest request) {
 
-        LoginResponse response = authService.login(request.getEmail(), request.getPassword(), request.getDeviceId());
+        LoginResponse response = userService.login(request.getEmail(), request.getPassword(), request.getDeviceId());
 
         //set beartoken vao header
         HttpHeaders httpHeaders = new HttpHeaders();
@@ -72,7 +72,7 @@ public class AuthController {
     @PostMapping("/refresh-token")
     public ResponseEntity<ApiResponse<?>> refreshToken(@RequestBody RefreshTokenDTO request) {
 
-        LoginResponse response = authService.refreshToken(request.getRefreshToken());
+        LoginResponse response = userService.refreshToken(request.getRefreshToken());
 
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
@@ -83,7 +83,7 @@ public class AuthController {
 
     @PostMapping(path = "/forgot-password")
     public ResponseEntity<ApiResponse<?>> forgotPassword(@RequestBody EmailDTO request) {
-        authService.forgetPassword(request.getEmail());
+        userService.forgetPassword(request.getEmail());
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
                 .build());
@@ -96,7 +96,7 @@ public class AuthController {
     ) {
 
 
-        authService.resetPassword(forgotPasswordDTO.getNewPassword(),
+        userService.resetPassword(forgotPasswordDTO.getNewPassword(),
                 email, key);
 
         return ResponseEntity.ok(ApiResponse.builder()
@@ -106,7 +106,7 @@ public class AuthController {
 
     @GetMapping("/logout")
     public ResponseEntity<ApiResponse<?>> logout() {
-        authService.logout();
+        userService.logout();
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
                 .build());
@@ -115,25 +115,25 @@ public class AuthController {
 
     @GetMapping("/logout-all")
     public ResponseEntity<ApiResponse<?>> logoutAll() {
-        authService.logoutAllDevices();
+        userService.logoutAllDevices();
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
                 .build());
 
     }
 
-//    @GetMapping("/info")
-//    public ResponseEntity<ApiResponse<?>> getUserInfo() {
-//
-//        UserInfoDTO userResponse = authService
-//                .getUserWithAuthorities()
-////                .map(UserInfoDTO::new)
-//                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-//
-//        return ResponseEntity.ok(ApiResponse.builder()
-//                .success(true)
-//                .payload(userResponse)
-//                .build());
-//
-//    }
+    @GetMapping("/info")
+    public ResponseEntity<ApiResponse<?>> getUserInfo() {
+
+        UserInfoDTO userResponse = userService
+                .getUserWithAuthorities()
+                .map(UserInfoDTO::new)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        return ResponseEntity.ok(ApiResponse.builder()
+                .success(true)
+                .payload(userResponse)
+                .build());
+
+    }
 }

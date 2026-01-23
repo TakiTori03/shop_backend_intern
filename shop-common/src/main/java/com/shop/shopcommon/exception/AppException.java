@@ -1,4 +1,4 @@
-package com.shop.apiservice.exception;
+package com.shop.shopcommon.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

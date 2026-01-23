@@ -1,6 +1,7 @@
-package com.shop.apiservice.exception;
+package com.shop.shopcommon.exception;
 
-import com.shop.apiservice.common.constant.MessageKeys;
+
+import com.shop.shopcommon.constant.MessageKeys;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -18,11 +19,12 @@ public enum ErrorCode {
     UNAUTHENTICATED(1006, MessageKeys.APP_AUTHORIZATION_403, HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(403, MessageKeys.APP_AUTHORIZATION_403, HttpStatus.FORBIDDEN),
     INVALID_DOB(1008, "Your age must be at least {min}", HttpStatus.BAD_REQUEST),
-    ACCOUNT_NOT_ACTIVED(1009, MessageKeys.ACCOUNT_NOT_ACTIVED, HttpStatus.FORBIDDEN),
+    ACCOUNT_NOT_ACTIVED(1009, MessageKeys.ACCOUNT_NOT_ACTIVATED, HttpStatus.FORBIDDEN),
+    ACCOUNT_ACTIVATED(1013, MessageKeys.ACCOUNT_ACTIVATED, HttpStatus.BAD_REQUEST),
     EMAIL_PASSWORD_NOT_MATCH(1010, MessageKeys.PASSWORD_NOT_MATCH, HttpStatus.UNAUTHORIZED),
     INVALID_TOKEN(1011, MessageKeys.TOKEN_INVALID, HttpStatus.BAD_REQUEST),
-    SESSION_NOT_EXISTED(1012, MessageKeys.SESSION_NOT_EXISTED ,HttpStatus.BAD_REQUEST);
-
+    SESSION_NOT_EXISTED(1012, MessageKeys.SESSION_NOT_EXISTED, HttpStatus.BAD_REQUEST),
+    RESET_TOKEN_ALREADY_SENT(1014, MessageKeys.ACCOUNT_RESETKEY_ALREADY_SENT, HttpStatus.BAD_REQUEST);
 
 
     private final int code;

@@ -1,4 +1,4 @@
-package com.shop.apiservice.util;
+package com.shop.shopcommon.util;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;

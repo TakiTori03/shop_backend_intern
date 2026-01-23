@@ -1,18 +1,13 @@
 package com.shop.apiservice.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.shop.apiservice.dto.auth.UserRequest;
-import com.shop.apiservice.dto.auth.UserResponse;
-import com.shop.apiservice.dto.product.BrandRequest;
-import com.shop.apiservice.dto.product.BrandResponse;
-import com.shop.apiservice.dto.product.CategoryRequest;
-import com.shop.apiservice.dto.product.CategoryResponse;
-import com.shop.apiservice.mapper.auth.UserMapper;
+import com.shop.apiservice.dto.product.*;
 import com.shop.apiservice.mapper.product.BrandMapper;
 import com.shop.apiservice.mapper.product.CategoryMapper;
+import com.shop.apiservice.mapper.product.ReviewMapper;
 import com.shop.apiservice.repository.BrandRepository;
 import com.shop.apiservice.repository.CategoryRepository;
-import com.shop.apiservice.repository.UserRepository;
+import com.shop.apiservice.repository.ReviewRepository;
 import com.shop.apiservice.service.common.CrudService;
 import com.shop.apiservice.service.common.GenericService;
 import com.shop.shopcommon.constant.AppConstants;
@@ -20,7 +15,7 @@ import com.shop.shopcommon.constant.ResourceName;
 import com.shop.shopcommon.constant.SearchFields;
 import com.shop.shopcommon.entity.Brand;
 import com.shop.shopcommon.entity.Category;
-import com.shop.shopcommon.entity.User;
+import com.shop.shopcommon.entity.Review;
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
 import org.springframework.context.ApplicationContext;
@@ -41,11 +36,11 @@ public class GenericMappingRegister {
     //controllers
     private GenericController<BrandRequest, BrandResponse> brandController;
     private GenericController<CategoryRequest, CategoryResponse> categoryController;
-    private GenericController<UserRequest, UserResponse> userController;
+    private GenericController<ReviewRequest, ReviewResponse> reviewController;
     //services
     private GenericService<Category, CategoryRequest, CategoryResponse> categoryService;
     private GenericService<Brand, BrandRequest, BrandResponse> brandService;
-    private GenericService<User, UserRequest, UserResponse> userService;
+    private GenericService<Review, ReviewRequest, ReviewResponse> reviewService;
 
     // ham tao api
     private <I, O> void register(String resource,
@@ -129,10 +124,11 @@ public class GenericMappingRegister {
                 SearchFields.BRAND,
                 ResourceName.BRAND), BrandRequest.class);
 
-        register("/users", userController, userService.init(
-                context.getBean(UserRepository.class),
-                context.getBean(UserMapper.class),
-                SearchFields.USER,
-                ResourceName.USER), UserRequest.class);
+        register("/reviews", reviewController, reviewService.init(
+                context.getBean(ReviewRepository.class),
+                context.getBean(ReviewMapper.class),
+                SearchFields.REVIEW,
+                ResourceName.REVIEW), ReviewRequest.class);
+
     }
 }

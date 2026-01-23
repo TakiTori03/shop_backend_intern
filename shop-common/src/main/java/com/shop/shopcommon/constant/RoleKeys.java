@@ -1,4 +1,4 @@
-package com.shop.apiservice.common.constant;
+package com.shop.shopcommon.constant;
 
 import lombok.NoArgsConstructor;
 
@@ -7,6 +7,4 @@ public class RoleKeys {
     public static final String ADMIN = "ADMIN";
 
     public static final String USER = "USER";
-
-
 }

@@ -1,6 +1,5 @@
 package com.shop.apiservice.component;
 
-import com.shop.apiservice.repository.CategoryRepository;
 import com.shop.apiservice.repository.ProductRepository;
 import com.shop.apiservice.repository.RoleRepository;
 import com.shop.apiservice.repository.UserRepository;
@@ -23,8 +22,6 @@ public class MapperEntityResolver {
 
     private final RoleRepository roleRepository;
 
-    private final CategoryRepository categoryRepository;
-
     @Named("hashPassword")
     public String hashPassword(String password) {
         return (password == null || password.isBlank()) ? null : passwordEncoder.encode(password);
@@ -36,4 +33,6 @@ public class MapperEntityResolver {
         return roleRepository.findById(role)
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceName.ROLE, FieldName.NAME, role));
     }
+
+
 }

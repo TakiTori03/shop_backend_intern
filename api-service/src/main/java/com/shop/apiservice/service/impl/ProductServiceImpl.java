@@ -2,26 +2,39 @@ package com.shop.apiservice.service.impl;
 
 import com.shop.apiservice.dto.client.ClientProductDetailResponse;
 import com.shop.apiservice.dto.client.ClientProductReponse;
+import com.shop.apiservice.dto.product.ProductRequest;
+import com.shop.apiservice.dto.product.ProductResponse;
 import com.shop.apiservice.integration.redis.RedisService;
 import com.shop.apiservice.mapper.client.ClientProductMapper;
+import com.shop.apiservice.mapper.product.ProductMapper;
+import com.shop.apiservice.repository.BrandRepository;
+import com.shop.apiservice.repository.CategoryRepository;
 import com.shop.apiservice.repository.ProductRepository;
 import com.shop.apiservice.repository.specification.ProductSpecs;
 import com.shop.apiservice.service.ProductService;
+import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.constant.FieldName;
+import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.constant.ResourceName;
+import com.shop.shopcommon.entity.Brand;
+import com.shop.shopcommon.entity.Category;
 import com.shop.shopcommon.entity.Product;
+import com.shop.shopcommon.exception.payload.InvalidParamException;
 import com.shop.shopcommon.exception.payload.ResourceNotFoundException;
+import com.shop.shopcommon.util.SortUtil;
+import com.shop.shopcommon.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 
 @Service
@@ -32,36 +45,190 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
     private final ClientProductMapper clientProductMapper;
+    private final ProductMapper productMapper;
     private final RedisService redisService;
+    private final BrandRepository brandRepository;
+    private final CategoryRepository categoryRepository;
 
+    //danh cho client
     @Override
-    public Page<ClientProductReponse> getAllProducts(int page, int size, String filter, String sortKey, String search, boolean saleable, boolean newable) {
+    public Page<ClientProductReponse> getAllProducts(int page, int size, String filter, String sort, String search, boolean saleable, boolean newable) {
 
-        Sort sort = switch (Optional.ofNullable(sortKey).orElse("")) {
-            case "lowest-price" -> Sort.by(Sort.Direction.ASC, "price");
-            case "highest-price" -> Sort.by(Sort.Direction.DESC, "price");
-            default -> newable ? Sort.by(Sort.Direction.DESC, "createdAt")
-                    : Sort.by(Sort.Direction.DESC, "id");
-        };
+        // 1. Kiểm tra xem đây có phải là yêu cầu Mặc định (Trang chủ) không
+        boolean isDefaultAll = (page == Integer.parseInt(AppConstants.DEFAULT_PAGE_NUMBER)) &&
+                (size == Integer.parseInt(AppConstants.DEFAULT_PAGE_SIZE)) &&
+                (sort == null && filter == null && search == null && !saleable && !newable);
 
-        Pageable pageable = "random".equals(sortKey)
+        // 2. Nếu là Mặc định -> Thử lấy từ Cache trước
+        if (isDefaultAll) {
+            Object cached = redisService.getCachedProductList();
+            if (cached != null) {
+                log.debug("Cache Hit cho trang chủ sản phẩm");
+                return (Page<ClientProductReponse>) cached;
+            }
+        }
+
+        // 3. Logic truy vấn Database (Dùng chung cho cả 2 trường hợp Cache Miss hoặc Not Default)
+        Pageable pageable = (sort == null)
                 ? PageRequest.of(page - 1, size)
-                : PageRequest.of(page - 1, size, sort);
+                : PageRequest.of(page - 1, size, SortUtil.parse(sort));
 
-        Specification<Product> spec = ProductSpecs.build(filter, search, saleable, sortKey);
+        Specification<Product> spec = ProductSpecs.buildClientSpec(filter, search, saleable);
         Page<Product> productPage = productRepository.findAll(spec, pageable);
+        Page<ClientProductReponse> response = productPage.map(clientProductMapper::toListedResponse);
 
-        return productPage.map(clientProductMapper::toListedResponse);
+        // 4. Nếu là Mặc định và vừa query DB xong -> Nạp vào Cache cho lần sau
+        if (isDefaultAll) {
+            redisService.saveProductList(response);
+        }
+
+        return response;
     }
 
     @Override
     public ClientProductDetailResponse getProductBySlug(String slug) {
 
-        Product product = productRepository.findBySlug(slug)
-                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug));
+        //tim trong cache
+        Object cached = redisService.getCachedProduct(slug);
+        //cache hit
+        if (cached != null) {
+            if ("NULL".equals(cached)) {
+                throw new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug);
+            }
+            redisService.incrementViewCount(slug);
+            ClientProductDetailResponse response = (ClientProductDetailResponse) cached;
+            response.setViewCount(redisService.getViewCount(slug));
+            return response;
+        }
 
-        redisService.incrementViewCount(product.getSku());
+        //cache miss
+        Product product = productRepository.findBySlugAndIsDeletedFalse(slug)
+                .orElseGet(() -> {
+                    redisService.saveProductDetail(slug, "NULL");
+                    throw new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug);
+                });
 
-        return clientProductMapper.toDetailResponse(product);
+
+        ClientProductDetailResponse clientProductDetailResponse = clientProductMapper.toDetailResponse(product);
+        redisService.incrementViewCount(product.getSlug());
+        clientProductDetailResponse.setViewCount(redisService.getViewCount(slug));
+
+        //nap lai cache
+        redisService.saveProductDetail(slug, clientProductDetailResponse);
+        return clientProductDetailResponse;
+    }
+
+
+    //danh cho admin
+    @Override
+    public Page<ProductResponse> getAllProductsForAdmin(int page, int size, String filter, String sort, String search, Integer status, boolean showDeleted) {
+        Pageable pageable = (sort == null) ? PageRequest.of(page - 1, size) : PageRequest.of(page - 1, size, SortUtil.parse(sort));
+        Specification<Product> spec = ProductSpecs.buildAdminSpec(filter, search, status, showDeleted);
+        Page<Product> productPage = productRepository.findAll(spec, pageable);
+
+        return productPage.map(productMapper::entityToResponse);
+    }
+
+    @Override
+    public ProductResponse getProductById(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, id));
+        return productMapper.entityToResponse(product);
+    }
+
+
+    //tao san pham moi & viewcount = 0 (chu y sau khi tao sku & slug product la contant)
+    @Override
+    @Transactional
+    public ProductResponse createProduct(ProductRequest request) {
+        //kiem tra unique sku
+        if (productRepository.existsBySku(request.getSku())) {
+            throw new InvalidParamException(MessageKeys.Product_SKU_EXISTED);
+        }
+
+        Product product = productMapper.requestToEntity(request);
+
+        Brand brand = brandRepository.findById(request.getBrandId())
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.BRAND, FieldName.ID, request.getBrandId()));
+        product.setBrand(brand);
+
+        Set<Category> categories = new HashSet<>(categoryRepository.findAllById(request.getCategoryIds()));
+
+        if (categories.isEmpty()) {
+            throw new ResourceNotFoundException(ResourceName.CATEGORY, FieldName.ID, request.getCategoryIds());
+        }
+        product.setCategories(categories);
+
+        String baseSlug = StringUtil.toSlug(request.getName());
+        product.setSlug(baseSlug + "-" + request.getSku().toLowerCase());
+
+        //thiet lap cac gia tri mac dinh
+        product.setViewCount(0L);
+
+        Product savedProduct = productRepository.save(product);
+        log.debug("Created Information for Product: {}", savedProduct);
+
+        //cache eviction
+        redisService.clearProductRelatedCache(savedProduct.getSlug());
+
+        return productMapper.entityToResponse(savedProduct);
+    }
+
+    //cap nhat product ( chi cap nhat tung phan (neu co) & khong bao gio cap nhat lai slug & sku
+    @Override
+    @Transactional
+    public ProductResponse updateProduct(Long id, ProductRequest request) {
+        // 1. Tìm sản phẩm hiện tại
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, id));
+
+
+        Optional.ofNullable(request.getPrice()).ifPresent(product::setPrice);
+        Optional.ofNullable(request.getProductStock()).ifPresent(product::setProductStock);
+        Optional.ofNullable(request.getThumbnail()).ifPresent(product::setThumbnail);
+        Optional.ofNullable(request.getDescription()).ifPresent(product::setDescription);
+        Optional.ofNullable(request.getStatus()).ifPresent(product::setStatus);
+
+        Optional.ofNullable(request.getName()).ifPresent(product::setName);
+
+
+        Optional.ofNullable(request.getBrandId()).ifPresent(brandId -> {
+            if (!brandId.equals(product.getBrand().getId())) {
+                Brand brand = brandRepository.findById(brandId)
+                        .orElseThrow(() -> new ResourceNotFoundException(ResourceName.BRAND, FieldName.ID, brandId));
+                product.setBrand(brand);
+            }
+        });
+
+
+        Optional.ofNullable(request.getCategoryIds()).ifPresent(categoryIds -> {
+            if (!categoryIds.isEmpty()) {
+                Set<Category> categories = new HashSet<>(categoryRepository.findAllById(categoryIds));
+                if (categories.size() != categoryIds.size()) {
+                    throw new ResourceNotFoundException(ResourceName.CATEGORY, FieldName.ID, categoryIds);
+                }
+                product.setCategories(categories);
+            }
+        });
+
+        // 6. Lưu thay đổi
+        Product savedProduct = productRepository.save(product);
+
+        // 7. Xóa Cache (Eviction)
+        redisService.clearProductRelatedCache(product.getSlug());
+        return productMapper.entityToResponse(savedProduct);
+    }
+
+    @Override
+    public void softDeleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, id));
+
+        product.setDeleted(true);
+        productRepository.save(product);
+        log.debug("Product with id: {} has been soft deleted", id);
+
+        //xoa cache
+        redisService.clearProductRelatedCache(product.getSlug());
     }
 }

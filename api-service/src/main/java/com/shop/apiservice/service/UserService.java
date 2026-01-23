@@ -6,7 +6,7 @@ import com.shop.shopcommon.entity.User;
 
 import java.util.Optional;
 
-public interface AuthService {
+public interface UserService {
     public User registerUser(UserInfoDTO userDTO, String password);
 
     public void activateRegistration(String email, String key);

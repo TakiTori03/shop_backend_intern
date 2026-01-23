@@ -1,4 +1,4 @@
-package com.shop.apiservice.util;
+package com.shop.shopcommon.util;
 
 import java.security.SecureRandom;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -59,13 +59,5 @@ public class RandomUtil {
         return generateRandomAlphanumericString();
     }
 
-    /**
-     * Generate an order code.
-     *
-     * @return the generated order code.
-     */
-    public static String generateOrderCode() {
-        String randomPart = RandomStringUtils.random(10, 0, 0, true, true, null, SECURE_RANDOM);
-        return "ORDER-" + randomPart.toUpperCase();
-    }
+
 }

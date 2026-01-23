@@ -2,32 +2,20 @@ package com.shop.apiservice.service.common;
 
 import com.shop.apiservice.dto.ListResponse;
 import com.shop.apiservice.mapper.GenericMapper;
-import com.shop.shopcommon.constant.ActionType;
-import com.shop.shopcommon.constant.FieldName;
-import com.shop.shopcommon.dto.event.NotificationEvent;
 import com.shop.shopcommon.entity.BaseEntity;
-import com.shop.shopcommon.entity.User;
-import com.shop.shopcommon.entity.behavior.SoftDeletable;
-import com.shop.shopcommon.exception.payload.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Scope;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Map;
 
 @Component
 @Setter
 @Scope("prototype")
 public class GenericService<E extends BaseEntity, I, O> implements CrudService<Long, I, O> {
-
-    @Autowired
-    private ApplicationEventPublisher eventPublisher;
 
     private JpaRepository<E, Long> repository;
     private JpaSpecificationExecutor<E> specificationExecutor;
@@ -71,25 +59,21 @@ public class GenericService<E extends BaseEntity, I, O> implements CrudService<L
     @Override
     @Transactional
     public void delete(Long id) {
-        E entity = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(resourceName, FieldName.ID, id));
-        if (entity instanceof SoftDeletable deletableEntity) {
-            if (entity instanceof User user) {
-                eventPublisher.publishEvent(new NotificationEvent(user.getEmail(),
-                        "Delete Account!",
-                        ActionType.DELETED_ACCOUNT,
-                        Map.of("id", user.getId())));
-            }
-            deletableEntity.maskUniqueFields();
-            repository.saveAndFlush(entity);
-
-        }
-        repository.delete(entity);
+//        repository.
+//                E entity = repository.findById(id)
+//                .orElseThrow(() -> new ResourceNotFoundException(resourceName, FieldName.ID, id));
+//        if (entity instanceof SoftDeletable deletableEntity) {
+//            deletableEntity.maskUniqueFields();
+//            repository.saveAndFlush(entity);
+//        }
+//        repository.delete(entity);
+        repository.deleteById(id);
     }
 
     @Override
     @Transactional
     public void delete(List<Long> ids) {
-        ids.forEach(this::delete);
+//        ids.forEach(this::delete);
+        repository.deleteAllById(ids);
     }
 }

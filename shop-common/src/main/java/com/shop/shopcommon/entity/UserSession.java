@@ -1,15 +1,16 @@
-package com.shop.apiservice.entity;
+package com.shop.shopcommon.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.Instant;
 
 @Getter
 @Setter
 @Entity
 @Table(name = "user_sessions")
-public class UserSession extends BaseEntity{
+public class UserSession extends BaseEntity {
 
     @Column(name = "device_id", nullable = false)
     private String deviceId;

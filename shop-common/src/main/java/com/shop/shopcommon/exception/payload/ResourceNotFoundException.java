@@ -1,4 +1,4 @@
-package com.shop.apiservice.exception.payload;
+package com.shop.shopcommon.exception.payload;
 
 public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException(String message) {

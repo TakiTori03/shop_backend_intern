@@ -1,9 +1,10 @@
 package com.shop.shopcommon.exception;
 
 
-import com.shop.apiservice.common.constant.MessageKeys;
-import com.shop.apiservice.dto.ApiResponse;
-import com.shop.apiservice.exception.payload.*;
+
+import com.shop.shopcommon.constant.MessageKeys;
+
+import com.shop.shopcommon.dto.ApiResponse;
 import com.shop.shopcommon.exception.payload.*;import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

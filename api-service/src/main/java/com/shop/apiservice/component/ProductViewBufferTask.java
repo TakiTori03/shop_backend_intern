@@ -26,13 +26,13 @@ public class ProductViewBufferTask {
             log.info("Bắt đầu flush view count cho {} sản phẩm từ Redis sang Kafka", keys.size());
             for (String key : keys) {
                 try {
-                    String sku = key.replace(RedisKeys.VIEW_COUNT_KEY, "");
-                    Long views = redisService.getViewCountAndClear(key);
+                    String slug = key.replace(RedisKeys.VIEW_COUNT_KEY, "");
+                    Long view = redisService.getViewCount(slug);
 
-                    if (views != null && views > 0) {
+                    if (view != null && view > 0) {
                         // Đẩy vào Kafka để Service khác xử lý ghi xuống DB
-                        log.debug("Flushing view count {} for product {}", views, sku);
-                        kafkaProducer.sendProductViewEvent(new ViewCountEvent(sku, views));
+                        log.debug("Flushing view count {} for product {}", view, slug);
+                        kafkaProducer.sendProductViewEvent(new ViewCountEvent(slug, view));
                     }
 
                 } catch (Exception e) {

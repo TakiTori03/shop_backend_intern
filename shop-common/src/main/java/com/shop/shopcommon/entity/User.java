@@ -1,7 +1,10 @@
-package com.shop.apiservice.entity;
+package com.shop.shopcommon.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.shop.shopcommon.constant.GenderEnum;
+import com.shop.shopcommon.entity.behavior.SoftDeletable;
+import com.shop.shopcommon.entity.behavior.SoftDeleteEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -17,8 +20,7 @@ import static com.shop.shopcommon.constant.AppConstants.PHONE_NUMBER;
 @Getter
 @Setter
 @Entity
-@Table(name = "users")
-public class User extends BaseEntity {
+public class User extends SoftDeleteEntity implements SoftDeletable {
     @Column(name = "email", length = 100, unique = true, nullable = false)
     private String email;
 
@@ -29,11 +31,12 @@ public class User extends BaseEntity {
     @Column(name = "name", length = 100, nullable = false)
     private String name;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "gender")
-    private String gender;
+    private GenderEnum gender;
 
     @Pattern(regexp = PHONE_NUMBER)
-    @Column(name = "phone_number", unique = true, length = 15)
+    @Column(name = "phone_number", length = 15)
     private String phoneNumber;
 
     @Column(name = "address", length = 200)
@@ -50,13 +53,20 @@ public class User extends BaseEntity {
     @Column(name = "status", nullable = false, columnDefinition = "TINYINT")
     private Integer status;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_name")
     private Role role;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     @JsonManagedReference
-    private List<Comment> comments = new ArrayList<>();
+    private List<Review> reviews = new ArrayList<>();
+
+    @Override
+    public void maskUniqueFields() {
+        String suffix = "_del_" + System.currentTimeMillis();
+        this.email = this.email + suffix;
+
+    }
 
 //    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 //    private List<UserSession> sessions = new ArrayList<>();
