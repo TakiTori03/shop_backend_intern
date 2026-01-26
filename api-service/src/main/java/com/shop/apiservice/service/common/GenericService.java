@@ -1,7 +1,7 @@
 package com.shop.apiservice.service.common;
 
-import com.shop.apiservice.dto.ListResponse;
 import com.shop.apiservice.mapper.GenericMapper;
+import com.shop.shopcommon.dto.ListResponse;
 import com.shop.shopcommon.entity.BaseEntity;
 import jakarta.transaction.Transactional;
 import lombok.Setter;

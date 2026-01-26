@@ -1,10 +1,10 @@
 package com.shop.apiservice.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.shop.apiservice.dto.ListResponse;
 import com.shop.apiservice.service.common.CrudService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.dto.ApiResponse;
+import com.shop.shopcommon.dto.ListResponse;
 import jakarta.annotation.Nullable;
 import lombok.Setter;
 import org.springframework.context.annotation.Scope;

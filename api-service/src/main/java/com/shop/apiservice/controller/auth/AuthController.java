@@ -5,8 +5,6 @@ import com.shop.apiservice.service.UserService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.dto.ApiResponse;
-import com.shop.shopcommon.exception.AppException;
-import com.shop.shopcommon.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -122,18 +120,5 @@ public class AuthController {
 
     }
 
-    @GetMapping("/info")
-    public ResponseEntity<ApiResponse<?>> getUserInfo() {
 
-        UserInfoDTO userResponse = userService
-                .getUserWithAuthorities()
-                .map(UserInfoDTO::new)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-
-        return ResponseEntity.ok(ApiResponse.builder()
-                .success(true)
-                .payload(userResponse)
-                .build());
-
-    }
 }

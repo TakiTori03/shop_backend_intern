@@ -9,10 +9,7 @@ import com.shop.apiservice.repository.UserRepository;
 import com.shop.apiservice.security.SecurityUtils;
 import com.shop.apiservice.service.UserService;
 import com.shop.apiservice.service.UserSessionService;
-import com.shop.shopcommon.constant.ActionType;
-import com.shop.shopcommon.constant.AppConstants;
-import com.shop.shopcommon.constant.MessageKeys;
-import com.shop.shopcommon.constant.RoleKeys;
+import com.shop.shopcommon.constant.*;
 import com.shop.shopcommon.dto.event.NotificationEvent;
 import com.shop.shopcommon.entity.Role;
 import com.shop.shopcommon.entity.User;
@@ -32,6 +29,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 
@@ -265,6 +263,32 @@ public class UserServiceImpl implements UserService {
         return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findByEmail);
     }
 
+    @Override
+    public User updateProfile(String name, String gender, String phoneNumber, String address, String avatar, Instant dateOfBirth) {
+        User user = getUserWithAuthorities().orElseThrow(() -> new AppException(ErrorCode.INVALID_TOKEN));
+        user.setName(name);
+        user.setGender(GenderEnum.fromString(gender));
+        user.setPhoneNumber(phoneNumber);
+        user.setAddress(address);
+        user.setAvatar(avatar);
+        user.setDateOfBirth(dateOfBirth);
+        log.debug("Updated profile for user: {}", user);
+        return userRepository.save(user);
+    }
+
+    @Override
+    public void changePassword(String currentPassword, String newPassword) {
+        User user = getUserWithAuthorities().orElseThrow(() -> new AppException(ErrorCode.INVALID_TOKEN));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new AppException(ErrorCode.INVALID_PASSWORD);
+        }
+        String encryptedPassword = passwordEncoder.encode(newPassword);
+        user.setPassword(encryptedPassword);
+        log.debug("Updated password for user: {}", user);
+        userRepository.save(user);
+    }
+
     private void sendNotification(String email, String key, ActionType type, String subject) {
         // Phát sự kiện nội bộ thay vì gọi trực tiếp Kafka
         eventPublisher.publishEvent(new NotificationEvent(
@@ -275,8 +299,5 @@ public class UserServiceImpl implements UserService {
         ));
     }
 
-//    @Transactional(readOnly = true)
-//    public Optional<User> getUserWithAuthoritiesByEmail(String email) {
-//        return userRepository.findByEmail(email);
-//    }
+
 }

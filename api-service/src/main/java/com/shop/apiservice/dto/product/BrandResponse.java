@@ -1,14 +1,11 @@
 package com.shop.apiservice.dto.product;
 
+import com.shop.shopcommon.dto.TimeResponse;
 import lombok.Data;
 
-import java.time.Instant;
-
 @Data
-public class BrandResponse {
+public class BrandResponse extends TimeResponse {
     private Long id;
-    private Instant createdAt;
-    private Instant updatedAt;
     private String name;
     private String description;
     private String slug;

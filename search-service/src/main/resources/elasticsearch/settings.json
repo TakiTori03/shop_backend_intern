@@ -1,0 +1,23 @@
+{
+  "analysis": {
+    "filter": {
+      "vi_stop_words": {
+        "type": "stop",
+        "stopwords": "_vietnamese_"
+      },
+      "vi_icu_folding": {
+        "type": "icu_folding"
+      }
+    },
+    "analyzer": {
+      "vi_analyzer": {
+        "tokenizer": "icu_tokenizer",
+        "filter": [
+          "vi_icu_folding",
+          "lowercase",
+          "vi_stop_words"
+        ]
+      }
+    }
+  }
+}

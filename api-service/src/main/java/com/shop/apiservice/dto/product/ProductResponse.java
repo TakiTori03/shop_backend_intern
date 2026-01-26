@@ -1,9 +1,9 @@
 package com.shop.apiservice.dto.product;
 
+import com.shop.shopcommon.dto.TimeResponse;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -12,7 +12,7 @@ import java.util.Set;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProductResponse {
+public class ProductResponse extends TimeResponse {
     private Long id;
     private String name;
     private String slug;
@@ -28,8 +28,6 @@ public class ProductResponse {
     private Set<CategoryResponse> categories;
     private BrandResponse brand;
 
-    private Instant createdAt;
-    private Instant updatedAt;
 
     private boolean isDeleted;
 

@@ -4,6 +4,7 @@ import com.shop.apiservice.dto.auth.LoginResponse;
 import com.shop.apiservice.dto.auth.UserInfoDTO;
 import com.shop.shopcommon.entity.User;
 
+import java.time.Instant;
 import java.util.Optional;
 
 public interface UserService {
@@ -26,4 +27,9 @@ public interface UserService {
     public void logoutAllDevices();
 
     public Optional<User> getUserWithAuthorities();
+
+    public User updateProfile(String name, String gender, String phoneNumber, String address, String avatar, Instant dateOfBirth);
+
+    public void changePassword(String currentPassword, String newPassword);
+
 }

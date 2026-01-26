@@ -1,4 +1,4 @@
-package com.shop.apiservice.dto;
+package com.shop.shopcommon.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

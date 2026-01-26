@@ -1,11 +1,11 @@
 package com.shop.apiservice.controller.admin;
 
-import com.shop.apiservice.dto.ListResponse;
 import com.shop.apiservice.dto.product.ProductRequest;
 import com.shop.apiservice.dto.product.ProductResponse;
 import com.shop.apiservice.service.ProductService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.dto.ApiResponse;
+import com.shop.shopcommon.dto.ListResponse;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

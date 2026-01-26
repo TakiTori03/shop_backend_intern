@@ -2,9 +2,9 @@ package com.shop.apiservice.service.common;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.shop.apiservice.dto.ListResponse;
 import com.shop.apiservice.mapper.GenericMapper;
 import com.shop.shopcommon.constant.FieldName;
+import com.shop.shopcommon.dto.ListResponse;
 import com.shop.shopcommon.exception.payload.ResourceNotFoundException;
 import com.shop.shopcommon.util.SearchUtil;
 import org.springframework.data.domain.Page;

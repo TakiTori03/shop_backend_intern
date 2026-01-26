@@ -1,15 +1,15 @@
 package com.shop.apiservice.dto.auth;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.shop.shopcommon.dto.TimeResponse;
 import com.shop.shopcommon.util.DateUtil;
 import lombok.Data;
 
 import java.time.Instant;
 
 @Data
-public class UserResponse {
+public class UserResponse extends TimeResponse {
     private Long id;
 
     private String email;
@@ -25,7 +25,6 @@ public class UserResponse {
 
     @JsonProperty("date_of_birth")
     @JsonDeserialize(using = DateUtil.class)
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
     private Instant dateOfBirth;
 
     private String avatar;
@@ -34,7 +33,4 @@ public class UserResponse {
 
     private String role;
 
-    private Instant createdAt;
-
-    private Instant updatedAt;
 }

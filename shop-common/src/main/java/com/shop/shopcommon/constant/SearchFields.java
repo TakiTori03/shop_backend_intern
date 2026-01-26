@@ -29,7 +29,4 @@ public interface SearchFields {
             "status",
             "price"
     );
-    List<String> ROLE = List.of(
-            "name",
-            "permission");
 }

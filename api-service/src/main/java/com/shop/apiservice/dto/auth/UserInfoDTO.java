@@ -1,8 +1,8 @@
 package com.shop.apiservice.dto.auth;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.shop.shopcommon.dto.TimeResponse;
 import com.shop.shopcommon.entity.User;
 import com.shop.shopcommon.util.DateUtil;
 import jakarta.validation.constraints.NotNull;
@@ -18,7 +18,7 @@ import java.time.Instant;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserInfoDTO implements Serializable {
+public class UserInfoDTO extends TimeResponse implements Serializable {
     private Long id;
 
     @JsonProperty("email")
@@ -37,16 +37,12 @@ public class UserInfoDTO implements Serializable {
 
     @JsonProperty("date_of_birth")
     @JsonDeserialize(using = DateUtil.class)
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
     private Instant dateOfBirth;
 
     private Integer status = 0;
 
     @JsonProperty("avatar")
     private String avatar;
-
-    private Instant createdAt;
-    private Instant updatedAt;
 
     @JsonProperty("role")
     private String role;
@@ -61,8 +57,8 @@ public class UserInfoDTO implements Serializable {
         this.gender = (user.getGender() != null) ? user.getGender().toString() : "UNKNOWN";
         this.status = user.getStatus();
         this.avatar = user.getAvatar();
-        this.createdAt = user.getCreatedAt();
-        this.updatedAt = user.getUpdatedAt();
         this.role = user.getRole().getName();
+        super.setCreatedAt(user.getCreatedAt());
+        super.setUpdatedAt(user.getUpdatedAt());
     }
 }

@@ -1,5 +1,6 @@
 package com.shop.apiservice.dto.product;
 
+import com.shop.shopcommon.dto.TimeResponse;
 import lombok.*;
 
 @Getter
@@ -7,7 +8,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReviewResponse {
+public class ReviewResponse extends TimeResponse {
     private Long id;
     private Long productId;
     private Long userId;
