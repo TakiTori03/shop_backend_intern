@@ -27,7 +27,7 @@ public class ProductController {
             @RequestParam(name = "sort", required = false) @Nullable String sort,
             @RequestParam(name = "search", required = false) @Nullable String search,
             @RequestParam(name = "status", required = false) Integer status,
-            @RequestParam(name = "isDeleted", required = false) boolean showDeleted) {
+            @RequestParam(name = "isDeleted", required = false) Boolean showDeleted) {
 
         Page<ProductResponse> products = productService.getAllProductsForAdmin(page, size, filter, sort, search, status, showDeleted);
 

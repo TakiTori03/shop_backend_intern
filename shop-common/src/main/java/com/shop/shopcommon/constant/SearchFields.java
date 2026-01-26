@@ -13,12 +13,13 @@ public interface SearchFields {
 
     List<String> REVIEW = List.of(
             "id");
-    
+
     List<String> USER = List.of(
             "email",
             "name",
             "phoneNumber",
             "address");
+
     List<String> PRODUCT = List.of(
             "name",
             "slug",

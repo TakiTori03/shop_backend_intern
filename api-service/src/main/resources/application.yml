@@ -25,6 +25,14 @@ spring:
     multipart:
       max-file-size: 10MB # Maximum file size
       max-request-size: 10MB # Maximum request size
+
+  messages:
+
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+    use-code-as-default-message: true
+
   data:
     redis:
       host: localhost
