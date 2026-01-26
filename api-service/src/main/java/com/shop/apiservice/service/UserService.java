@@ -14,7 +14,7 @@ public interface UserService {
 
     public void resendActivationKey(String email);
 
-    public LoginResponse login(String email, String password, String deviceId);
+    public LoginResponse login(String email, String password, String deviceId, String userAgent, String ipAddress);
 
     public LoginResponse refreshToken(String refreshToken);
 

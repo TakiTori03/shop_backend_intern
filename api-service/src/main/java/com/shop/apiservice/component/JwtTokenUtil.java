@@ -56,12 +56,14 @@ public class JwtTokenUtil {
         String accessToken = generateAccessToken(email, authorities, jti);
         String refreshToken = RandomUtil.generateRefreshToken();
         Instant now = Instant.now();
-        Instant validity = now.plus(this.refreshTokenValidityInSeconds, ChronoUnit.SECONDS);
+        Instant validity = now.plus(this.tokenValidityInSeconds, ChronoUnit.SECONDS);
+        Instant refreshValidity = now.plus(this.refreshTokenValidityInSeconds, ChronoUnit.SECONDS);
         return TokenDTO.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .jti(jti)
-                .refreshExpiresAt(validity)
+                .accessExpiresAt( validity)
+                .refreshExpiresAt(refreshValidity)
                 .build();
     }
 

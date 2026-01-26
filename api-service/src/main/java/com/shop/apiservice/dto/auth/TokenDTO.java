@@ -16,5 +16,6 @@ public class TokenDTO {
     private String refreshToken;
 
     private String jti;
+    private Instant accessExpiresAt;
     private Instant refreshExpiresAt;
 }

@@ -2,7 +2,6 @@ package com.shop.apiservice.integration.event;
 
 import com.shop.apiservice.integration.kafka.KafkaProducerService;
 import com.shop.apiservice.service.UserSessionService;
-import com.shop.shopcommon.constant.ActionType;
 import com.shop.shopcommon.dto.event.NotificationEvent;
 import com.shop.shopcommon.dto.event.ViewCountEvent;
 import lombok.RequiredArgsConstructor;
@@ -23,13 +22,6 @@ public class EventBridge {
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void handleNotificationEvent(NotificationEvent event) {
         log.info("Đang xử lý event tại thread: {}", Thread.currentThread().getName());
-        //(tam thoi xoa session cho user)
-        if (event.type() == ActionType.DELETED_ACCOUNT) {
-            log.info("Xoa session cho user: {}", (Long) event.params().get("id"));
-            //xoa toan bo session cho user do
-            userSessionService.deleteALlSessionsByUserId((Long) event.params().get("id"));
-        }
-
         //day len kafka gui mail cho user
         kafkaProducerService.sendNotification(event);
     }

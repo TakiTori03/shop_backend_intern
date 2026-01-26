@@ -5,6 +5,7 @@ import com.shop.apiservice.service.UserService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.dto.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -50,9 +51,13 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<?>> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse<?>> login(@RequestBody LoginRequest userDTO, HttpServletRequest request) {
 
-        LoginResponse response = userService.login(request.getEmail(), request.getPassword(), request.getDeviceId());
+        String userAgent = request.getHeader("User-Agent");
+        String ipAddress = request.getRemoteAddr();
+
+
+        LoginResponse response = userService.login(userDTO.getEmail(), userDTO.getPassword(), userDTO.getDeviceId(), userAgent, ipAddress);
 
         //set beartoken vao header
         HttpHeaders httpHeaders = new HttpHeaders();

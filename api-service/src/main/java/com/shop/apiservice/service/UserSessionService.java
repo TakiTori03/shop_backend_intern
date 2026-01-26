@@ -6,7 +6,7 @@ import com.shop.shopcommon.entity.User;
 import org.springframework.security.core.Authentication;
 
 public interface UserSessionService {
-    public TokenDTO updatedSessionAndCreateToken(User user, String deviceId, Authentication authentication);
+    public TokenDTO updatedSessionAndCreateToken(User user, String deviceId, String userAgent, String ipAddress, Authentication authentication);
 
     public void deleteSessionByToken(String token);
 

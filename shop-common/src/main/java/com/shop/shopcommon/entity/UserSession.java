@@ -15,9 +15,11 @@ public class UserSession extends BaseEntity {
     @Column(name = "device_id", nullable = false)
     private String deviceId;
 
+    @Column(name = "acc_expires_at", nullable = false)
+    private Instant accExpiresAt;
 
-    @Column(name = "expires_at", nullable = false)
-    private Instant expiresAt;
+    @Column(name = "ref_expires_at", nullable = false)
+    private Instant refExpiresAt;
 
     @Column(name = "jti", nullable = false, unique = true)
     private String jti;
@@ -25,4 +27,10 @@ public class UserSession extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "ip_address", length = 45)
+    private String ipAddress;
+    @Column(name = "user_agent")
+    private String userAgent;
+
 }

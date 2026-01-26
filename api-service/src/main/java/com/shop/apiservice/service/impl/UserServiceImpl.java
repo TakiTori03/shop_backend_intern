@@ -58,7 +58,7 @@ public class UserServiceImpl implements UserService {
 
         User newUser = new User();
 
-        //hash  plaintext password
+        //hash plaintext password
         String encryptedPassword = passwordEncoder.encode(password);
 
         newUser.setEmail(userDTO.getEmail());
@@ -72,7 +72,7 @@ public class UserServiceImpl implements UserService {
         // new user is not active
         newUser.setStatus(0);
 
-        // Set<Role> roles = new HashSet<>();
+        //
         Role role = roleRepository.findById(RoleKeys.USER)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.ROLE_NOT_FOUND));
 
@@ -142,7 +142,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public LoginResponse login(String email, String password, String deviceId) {
+    public LoginResponse login(String email, String password, String deviceId, String userAgent, String ipAddress) {
 
         // 1. Xác thực người dùng
         Authentication authentication;
@@ -159,10 +159,9 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageKeys.USER_NOT_FOUND));
 
-        if (user.getStatus() == 0) throw new AppException(ErrorCode.ACCOUNT_NOT_ACTIVED);
 
-        // 2. De UserSession xu ly check so luong session user & tao Token
-        TokenDTO tokenDTO = userSessionService.updatedSessionAndCreateToken(user, deviceId, authentication);
+        // De UserSession xu ly check so luong session user & tao Token
+        TokenDTO tokenDTO = userSessionService.updatedSessionAndCreateToken(user, deviceId, userAgent, ipAddress, authentication);
 
         return LoginResponse.builder()
                 .accessToken(tokenDTO.getAccessToken())

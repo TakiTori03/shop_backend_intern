@@ -3,11 +3,11 @@ package com.shop.apiservice.configuration;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
-import com.shop.shopcommon.exception.AppException;
-import com.shop.shopcommon.exception.ErrorCode;
+import com.shop.apiservice.integration.redis.RedisService;
 import com.shop.apiservice.repository.UserRepository;
 import com.shop.apiservice.security.SecurityUtils;
-import com.shop.apiservice.integration.redis.RedisService;
+import com.shop.shopcommon.exception.AppException;
+import com.shop.shopcommon.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,11 +33,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityJwtConfiguration {
 
-    @Value("${jwt.base64-secret}")
-    private String jwtKey;
-
     private final RedisService redisService;
     private final UserRepository userRepository;
+    @Value("${jwt.base64-secret}")
+    private String jwtKey;
 
     @Bean
     public JwtDecoder jwtDecoder() {
@@ -92,9 +91,12 @@ public class SecurityJwtConfiguration {
         return email -> userRepository.findByEmail(email)
                 .map(user -> {
                     // Kiểm tra trạng thái tài khoản
-                    if (user.getStatus() == 0) {
+                    if (user.getStatus() != 1) {
                         throw new AppException(ErrorCode.ACCOUNT_NOT_ACTIVED) {
                         };
+                    }
+                    if (user.isDeleted()) {
+                        throw new AppException(ErrorCode.ACCOUNT_IS_DELETED);
                     }
 
                     // Lấy quyền hạn (Role)
