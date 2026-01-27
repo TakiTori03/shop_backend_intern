@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(name = "comments")
+@Table(name = "reviews")
 public class Review extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "product_id")

@@ -93,8 +93,8 @@ CREATE TABLE `products`
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;
 
--- 6. Table structure for table `comments`
-CREATE TABLE `comments`
+-- 6. Table structure for table `reviews`
+CREATE TABLE `reviews`
 (
     `id`         bigint NOT NULL AUTO_INCREMENT,
     `created_at` datetime(6)  DEFAULT NULL,

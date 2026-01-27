@@ -1,4 +1,4 @@
-package com.shop.workerservice.component;
+package com.shop.searchservice.component;
 
 import com.shop.shopcommon.document.ProductDocument;
 import lombok.RequiredArgsConstructor;

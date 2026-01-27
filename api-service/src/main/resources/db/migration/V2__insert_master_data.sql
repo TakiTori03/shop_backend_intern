@@ -41,6 +41,6 @@ VALUES ('Điện thoại', 'dien-thoai', 'Smartphone, điện thoại phổ thô
 
 -- 4. Chèn một User Admin mặc định (Password: 123456)
 INSERT INTO `users` (`email`, `password`, `name`, `role_name`, `status`, `is_deleted`, `created_at`, `avatar`)
-VALUES ('admin@localhost.com', '$2a$10$8u.B1Xg.vJv5S/I.UuI9IuYIuYIuYIuYIuYIuYIuYIuYIuYIuYIu', 'Admin', 'ADMIN',
+VALUES ('admin@localhost.com', '$2a$10$0aaW2D63onwTcelon50dF.RKusf7bNbyYYKMPD1iz8qcCSNYq9BFG', 'Admin', 'ADMIN',
         1, 0, NOW(),
         'https://media.istockphoto.com/id/954805524/vector/gear-icon-vector-male-user-person-profile-avatar-symbol-on-cog-wheel-for-settings-and.jpg?s=612x612&w=0&k=20&c=-3RDhk49KIK3XUwbjB9P6UkQ0NLWRgBdnB7hrieR-pA=');
