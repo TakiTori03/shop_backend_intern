@@ -62,10 +62,10 @@ public class ProductServiceImpl implements ProductService {
 
         // 2. Nếu là Mặc định -> Thử lấy từ Cache trước
         if (isDefaultAll) {
-            Object cached = redisService.getCachedProductList();
+            Page<ClientProductReponse> cached = redisService.getCachedProductList();
             if (cached != null) {
                 log.debug("Cache Hit cho trang chủ sản phẩm");
-                return (Page<ClientProductReponse>) cached;
+                return cached;
             }
         }
 
@@ -90,22 +90,21 @@ public class ProductServiceImpl implements ProductService {
     public ClientProductDetailResponse getProductBySlug(String slug) {
 
         //tim trong cache
-        Object cached = redisService.getCachedProduct(slug);
+        ClientProductDetailResponse cached = redisService.getCachedProduct(slug);
         //cache hit
         if (cached != null) {
-            if ("NULL".equals(cached)) {
-                throw new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug);
-            }
+//            if ("NULL".equals(cached)) {
+//                throw new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug);
+//            }
             redisService.incrementViewCount(slug);
-            ClientProductDetailResponse response = (ClientProductDetailResponse) cached;
-            response.setViewCount(redisService.getViewCount(slug));
-            return response;
+            cached.setViewCount(redisService.getViewCount(slug));
+            return cached;
         }
 
         //cache miss
         Product product = productRepository.findBySlugAndIsDeletedFalse(slug)
                 .orElseGet(() -> {
-                    redisService.saveProductDetail(slug, "NULL");
+//                    redisService.saveProductDetail(slug, "NULL");
                     throw new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug);
                 });
 

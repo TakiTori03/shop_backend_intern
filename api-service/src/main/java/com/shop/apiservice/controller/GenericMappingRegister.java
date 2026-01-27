@@ -61,7 +61,7 @@ public class GenericMappingRegister {
                         .build(),
                 controller,
                 controller.getClass().getMethod("getAllResources", int.class, int.class,
-                        String.class, String.class, String.class, Boolean.class));
+                        String.class, String.class, String.class, boolean.class));
 
         handlerMapping.registerMapping(
                 RequestMappingInfo.paths(AppConstants.BACKEND_PREFIX + resource + "/{id}")

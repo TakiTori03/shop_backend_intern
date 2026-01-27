@@ -28,13 +28,13 @@ public class ClientProductController {
             @RequestParam(name = "filter", required = false) @Nullable String filter,
             @RequestParam(name = "sort", required = false) @Nullable String sort,
             @RequestParam(name = "search", required = false) @Nullable String search,
-            @RequestParam(name = "saleable", required = false) Boolean saleable,
-            @RequestParam(name = "newable", required = false) Boolean newable) {
+            @RequestParam(name = "saleable", required = false) boolean saleable,
+            @RequestParam(name = "newable", required = false) boolean newable) {
 
-        Page<ClientProductReponse> products = productService.getAllProducts(page, size, filter, sort, search, saleable, newable);
+        Page<ClientProductReponse> response = productService.getAllProducts(page, size, filter, sort, search, saleable, newable);
         return ResponseEntity.ok(ApiResponse.<ListResponse<ClientProductReponse>>builder()
                 .success(true)
-                .payload(ListResponse.of(products.getContent(), products))
+                .payload(ListResponse.of(response.getContent(), response))
                 .build());
     }
 

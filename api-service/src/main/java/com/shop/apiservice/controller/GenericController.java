@@ -30,7 +30,7 @@ public class GenericController<I, O> {
             @RequestParam(name = "sort", defaultValue = AppConstants.DEFAULT_SORT) String sort,
             @RequestParam(name = "filter", required = false) @Nullable String filter,
             @RequestParam(name = "search", required = false) @Nullable String search,
-            @RequestParam(name = "all", required = false) Boolean all) {
+            @RequestParam(name = "all", required = false) boolean all) {
         return ResponseEntity.ok(ApiResponse.<ListResponse<O>>builder()
                 .success(true)
                 .payload(crudService.findAll(page, size, sort, filter, search, all))

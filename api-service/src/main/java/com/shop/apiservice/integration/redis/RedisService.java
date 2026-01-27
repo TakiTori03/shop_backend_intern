@@ -1,9 +1,14 @@
 package com.shop.apiservice.integration.redis;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.shop.apiservice.dto.client.product.ClientProductDetailResponse;
+import com.shop.apiservice.dto.client.product.ClientProductReponse;
 import com.shop.shopcommon.constant.MailActionType;
 import com.shop.shopcommon.constant.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ScanOptions;
@@ -23,6 +28,7 @@ public class RedisService {
 
 
     private final RedisTemplate<String, Object> redisTemplate;
+    private final ObjectMapper objectMapper;
     private final Random random = new Random();
 
     // ========================================================================
@@ -135,14 +141,23 @@ public class RedisService {
     // ========================================================================
     // PRODUCT & CATEGORY CACHING
     // ========================================================================
-    public void saveProductDetail(String slug, Object productResponse) {
+    public void saveProductDetail(String slug, ClientProductDetailResponse productResponse) {
         String key = RedisKeys.PRODUCT_DETAIL_PREFIX + slug;
-        long ttl = "NULL".equals(productResponse) ? 10 : (1440 + random.nextInt(60));
-        redisTemplate.opsForValue().set(key, productResponse, ttl, TimeUnit.MINUTES);
+//        long ttl = "NULL".equals(productResponse) ? 10 : (1440 + random.nextInt(60));
+        redisTemplate.opsForValue().set(key, productResponse, 1440 + random.nextInt(60), TimeUnit.MINUTES);
     }
 
-    public Object getCachedProduct(String slug) {
-        return redisTemplate.opsForValue().get(RedisKeys.PRODUCT_DETAIL_PREFIX + slug);
+    public ClientProductDetailResponse getCachedProduct(String slug) {
+        try {
+            Object data = redisTemplate.opsForValue().get(RedisKeys.PRODUCT_DETAIL_PREFIX + slug);
+            if (data == null) return null;
+
+            return objectMapper.convertValue(data, new TypeReference<ClientProductDetailResponse>() {
+            });
+        } catch (Exception e) {
+            log.error("Redis Cache Error: {}", e.getMessage());
+            return null;
+        }
     }
 
     public void clearProductRelatedCache(String slug) {
@@ -154,12 +169,22 @@ public class RedisService {
         log.info("Cache cleared for slug: {} and pattern: {}", slug, pattern);
     }
 
-    public void saveProductList(Object listResponse) {
+    public void saveProductList(Page<ClientProductReponse> listResponse) {
         redisTemplate.opsForValue().set(RedisKeys.PRODUCT_LIST_PREFIX, listResponse, 60, TimeUnit.MINUTES);
     }
 
-    public Object getCachedProductList() {
-        return redisTemplate.opsForValue().get(RedisKeys.PRODUCT_LIST_PREFIX);
+    public Page<ClientProductReponse> getCachedProductList() {
+        try {
+            Object data = redisTemplate.opsForValue().get(RedisKeys.PRODUCT_LIST_PREFIX);
+            if (data == null) return null;
+
+            // Dùng ObjectMapper để convert về đúng DTO
+            return objectMapper.convertValue(data, new TypeReference<Page<ClientProductReponse>>() {
+            });
+        } catch (Exception e) {
+            log.error("Redis Cache Error: {}", e.getMessage());
+            return null;
+        }
     }
 
     private void scanAndDelete(String pattern) {

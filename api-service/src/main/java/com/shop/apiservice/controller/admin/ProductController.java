@@ -27,13 +27,13 @@ public class ProductController {
             @RequestParam(name = "sort", required = false) @Nullable String sort,
             @RequestParam(name = "search", required = false) @Nullable String search,
             @RequestParam(name = "status", required = false) Integer status,
-            @RequestParam(name = "isDeleted", required = false) Boolean showDeleted) {
+            @RequestParam(name = "isDeleted", required = false) boolean showDeleted) {
 
-        Page<ProductResponse> products = productService.getAllProductsForAdmin(page, size, filter, sort, search, status, showDeleted);
+        Page<ProductResponse> response = productService.getAllProductsForAdmin(page, size, filter, sort, search, status, showDeleted);
 
         return ResponseEntity.ok(ApiResponse.<ListResponse<ProductResponse>>builder()
                 .success(true)
-                .payload(ListResponse.of(products.getContent(), products))
+                .payload(ListResponse.of(response.getContent(), response))
                 .build());
     }
 
