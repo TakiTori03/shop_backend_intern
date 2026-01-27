@@ -83,10 +83,10 @@ public class UserServiceImpl implements UserService {
 
         //tao activate key & save vao redis
         String activateKey = RandomUtil.generateActivationKey();
-        redisService.saveActionKey(newUser.getEmail(), activateKey, ActionType.ACTIVATED_ACCOUNT);
+        redisService.saveActionKey(newUser.getEmail(), activateKey, MailActionType.ACTIVATED_ACCOUNT);
 
         //ban su kien sang sang EventBridge
-        sendNotification(newUser.getEmail(), activateKey, ActionType.ACTIVATED_ACCOUNT, "Activate account!");
+        sendNotification(newUser.getEmail(), activateKey, MailActionType.ACTIVATED_ACCOUNT, "Activate account!");
         return newUser;
     }
 
@@ -100,7 +100,7 @@ public class UserServiceImpl implements UserService {
             throw new AppException(ErrorCode.ACCOUNT_ACTIVATED);
         }
         // Lấy mã code từ Redis dựa trên email
-        String storedCode = redisService.getValidActionCode(email, ActionType.ACTIVATED_ACCOUNT);
+        String storedCode = redisService.getValidActionCode(email, MailActionType.ACTIVATED_ACCOUNT);
 
         //kiem tra tinh hop le
         if (storedCode == null || !storedCode.equals(key)) {
@@ -113,7 +113,7 @@ public class UserServiceImpl implements UserService {
         userRepository.save(currentUser);
 
         //xoa key trong redis
-        redisService.deleteValidationCode(email, ActionType.ACTIVATED_ACCOUNT);
+        redisService.deleteValidationCode(email, MailActionType.ACTIVATED_ACCOUNT);
         log.info("Kích hoạt thành công tài khoản: {} với ID: {}", email, currentUser.getId());
     }
 
@@ -133,10 +133,10 @@ public class UserServiceImpl implements UserService {
 
         //tao activate key & save vao redis
         String newActivationKey = RandomUtil.generateActivationKey();
-        redisService.saveActionKey(email, newActivationKey, ActionType.ACTIVATED_ACCOUNT);
+        redisService.saveActionKey(email, newActivationKey, MailActionType.ACTIVATED_ACCOUNT);
 
         //ban su kien sang kafka de Worker gui email
-        sendNotification(email, newActivationKey, ActionType.ACTIVATED_ACCOUNT, "Activate account!");
+        sendNotification(email, newActivationKey, MailActionType.ACTIVATED_ACCOUNT, "Activate account!");
 
         log.info("Đã gửi lại email kích hoạt cho: {}", email);
     }
@@ -188,17 +188,17 @@ public class UserServiceImpl implements UserService {
         }
 
         //neu da co key reset trong redis
-        if (redisService.getValidActionCode(email, ActionType.RESET_PASSWORD) != null) {
+        if (redisService.getValidActionCode(email, MailActionType.RESET_PASSWORD) != null) {
             throw new AppException(ErrorCode.RESET_TOKEN_ALREADY_SENT);
         }
 
         //tao reset key & save vao redis
         String resetKey = RandomUtil.generateResetKey();
-        redisService.saveActionKey(email, resetKey, ActionType.RESET_PASSWORD);
+        redisService.saveActionKey(email, resetKey, MailActionType.RESET_PASSWORD);
 
 
         //ban su kien sang kafka de Worker gui email
-        sendNotification(email, resetKey, ActionType.RESET_PASSWORD, "Reset password!");
+        sendNotification(email, resetKey, MailActionType.RESET_PASSWORD, "Reset password!");
     }
 
     @Override
@@ -207,7 +207,7 @@ public class UserServiceImpl implements UserService {
         log.debug("Reset user password for user with email: {}", email);
 
         //kiem tra key co hop le hay khong
-        if (!redisService.getValidActionCode(email, ActionType.RESET_PASSWORD).equals(key)) {
+        if (!redisService.getValidActionCode(email, MailActionType.RESET_PASSWORD).equals(key)) {
             throw new AppException(ErrorCode.INVALID_KEY);
         }
 
@@ -230,7 +230,7 @@ public class UserServiceImpl implements UserService {
         log.info("Reset password successful for user with email: {}", email);
 
         //xoa key trong redis
-        redisService.deleteValidationCode(email, ActionType.RESET_PASSWORD);
+        redisService.deleteValidationCode(email, MailActionType.RESET_PASSWORD);
 
         //invalid All Session User
         userSessionService.deleteALlSessionsByUserId(currentUser.getId());
@@ -288,9 +288,9 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
-    private void sendNotification(String email, String key, ActionType type, String subject) {
+    private void sendNotification(String email, String key, MailActionType type, String subject) {
         // Phát sự kiện nội bộ thay vì gọi trực tiếp Kafka
-        eventPublisher.publishEvent(new NotificationEvent(
+        eventPublisher.publishEvent(NotificationEvent.of(
                 email,
                 subject,
                 type,

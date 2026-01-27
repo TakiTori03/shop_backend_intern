@@ -20,6 +20,7 @@ import static com.shop.shopcommon.constant.AppConstants.PHONE_NUMBER;
 @Getter
 @Setter
 @Entity
+@Table(name = "users")
 public class User extends SoftDeleteEntity implements SoftDeletable {
     @Column(name = "email", length = 100, unique = true, nullable = false)
     private String email;

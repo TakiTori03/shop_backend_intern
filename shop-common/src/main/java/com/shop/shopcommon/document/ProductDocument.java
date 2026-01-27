@@ -1,4 +1,4 @@
-package com.shop.searchservice.document;
+package com.shop.shopcommon.document;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-@Document(indexName = "products")
+@Document(indexName = "products", createIndex = true)
 @Setting(settingPath = "elasticsearch/settings.json")
 @Getter
 @Setter
@@ -28,6 +28,9 @@ public class ProductDocument {
 
     @Field(type = FieldType.Keyword)
     private String brandName;
+
+    @Field(type = FieldType.Keyword, index = false)
+    private String thumbnail;
 
     @Field(type = FieldType.Keyword)
     private List<String> categories;

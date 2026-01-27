@@ -24,7 +24,8 @@ public interface AppConstants {
             "/ws/**",
             "/client-api/products/**",
             "/client-api/reviews/**",
-            "/client-api/categories/**"
+            "/client-api/categories/**",
+            "/internal/seed/products"
     };
 
 }

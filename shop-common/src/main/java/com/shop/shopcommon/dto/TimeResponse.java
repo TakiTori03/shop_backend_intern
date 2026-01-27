@@ -10,11 +10,11 @@ import java.time.Instant;
 public class TimeResponse {
     @JsonProperty("createdAt")
 //    @JsonDeserialize(using = DateUtil.class)
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Instant createdAt;
 
     @JsonProperty("updatedAt")
 //    @JsonDeserialize(using = DateUtil.class)
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd", timezone = "UTC")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Instant updatedAt;
 }

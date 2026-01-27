@@ -21,6 +21,11 @@ spring:
       hibernate:
         format_sql: true
 
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 5s
+    socket-timeout: 3s
+
 
   kafka:
     bootstrap-servers: localhost:9094

@@ -1,6 +1,6 @@
 package com.shop.apiservice.integration.redis;
 
-import com.shop.shopcommon.constant.ActionType;
+import com.shop.shopcommon.constant.MailActionType;
 import com.shop.shopcommon.constant.RedisKeys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -95,19 +95,19 @@ public class RedisService {
     // ========================================================================
     // ACTION KEYS (OTP, Activation, Reset Password)
     // ========================================================================
-    public void saveActionKey(String email, String code, ActionType actionType) {
-        String key = actionType == ActionType.ACTIVATED_ACCOUNT ? RedisKeys.ACTIVATE_KEY_PREFIX + email : RedisKeys.RESET_KEY_PREFIX + email;
+    public void saveActionKey(String email, String code, MailActionType mailActionType) {
+        String key = mailActionType == MailActionType.ACTIVATED_ACCOUNT ? RedisKeys.ACTIVATE_KEY_PREFIX + email : RedisKeys.RESET_KEY_PREFIX + email;
 
-        redisTemplate.opsForValue().set(key, code, actionType == ActionType.ACTIVATED_ACCOUNT ? 1440 : 15, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(key, code, mailActionType == MailActionType.ACTIVATED_ACCOUNT ? 1440 : 15, TimeUnit.MINUTES);
     }
 
-    public String getValidActionCode(String email, ActionType actionType) {
-        String prefix = actionType == ActionType.ACTIVATED_ACCOUNT ? RedisKeys.ACTIVATE_KEY_PREFIX : RedisKeys.RESET_KEY_PREFIX;
+    public String getValidActionCode(String email, MailActionType mailActionType) {
+        String prefix = mailActionType == MailActionType.ACTIVATED_ACCOUNT ? RedisKeys.ACTIVATE_KEY_PREFIX : RedisKeys.RESET_KEY_PREFIX;
         return (String) redisTemplate.opsForValue().get(prefix + email);
     }
 
-    public void deleteValidationCode(String email, ActionType actionType) {
-        String prefix = (actionType == ActionType.ACTIVATED_ACCOUNT) ? RedisKeys.ACTIVATE_KEY_PREFIX : RedisKeys.RESET_KEY_PREFIX;
+    public void deleteValidationCode(String email, MailActionType mailActionType) {
+        String prefix = (mailActionType == MailActionType.ACTIVATED_ACCOUNT) ? RedisKeys.ACTIVATE_KEY_PREFIX : RedisKeys.RESET_KEY_PREFIX;
         redisTemplate.delete(prefix + email);
     }
 

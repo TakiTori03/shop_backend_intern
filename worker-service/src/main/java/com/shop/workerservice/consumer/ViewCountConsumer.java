@@ -18,8 +18,8 @@ public class ViewCountConsumer {
 
     @KafkaListener(topics = KafkaTopics.VIEWCOUNT_TOPIC, groupId = "shop-worker-group")
     @Transactional
-    public void handleProductView(ViewCountEvent event) {
-        log.info("Consumer: Nhận event cap nhat {} view cho slug: {}", event.view(), event.slug());
+    public void listen(ViewCountEvent event) {
+        log.info("Worker received a new event: Nhận event cap nhat {} view cho slug: {}", event.view(), event.slug());
 
         productRepository.updateViewCount(event.slug(), event.view());
     }

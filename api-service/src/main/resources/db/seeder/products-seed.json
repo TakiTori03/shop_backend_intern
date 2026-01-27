@@ -1,0 +1,268 @@
+[
+  {
+    "name": "iPhone 15 Pro Max 256GB",
+    "sku": "IP15PM-256",
+    "price": 1199.99,
+    "thumbnail": "https://vcdn-sohoa.vnecdn.net/2023/09/13/iphone-15-pro-max-titan-natural-1-1694553258.jpg",
+    "description": "Chip A17 Pro, Titanium frame, USB-C.",
+    "productImgs": [
+      "https://vcdn-sohoa.vnecdn.net/2023/09/13/iphone-15-2.jpg"
+    ],
+    "product_stock": 50,
+    "categoryNames": [
+      "Điện thoại"
+    ],
+    "brandName": "Apple",
+    "status": 1
+  },
+  {
+    "name": "MacBook Pro M3 14 inch",
+    "sku": "MBP-M3-14",
+    "price": 1599.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/61fDeYnqSML._AC_SL1500_.jpg",
+    "description": "Apple M3 chip, 8-core CPU, 10-core GPU, 8GB Unified Memory.",
+    "productImgs": [
+      "https://m.media-amazon.com/images/I/618mB86-NKL.jpg"
+    ],
+    "product_stock": 20,
+    "categoryNames": [
+      "Laptop"
+    ],
+    "brandName": "Apple",
+    "status": 1
+  },
+  {
+    "name": "Samsung Galaxy S24 Ultra",
+    "sku": "SS-S24U-512",
+    "price": 1299.50,
+    "thumbnail": "https://images.samsung.com/is/image/samsung/p6pim/vn/2401/gallery/vn-galaxy-s24-s928-sm-s928bztqxvv-thumb-539294276",
+    "description": "Galaxy AI, 200MP Camera, Titanium frame.",
+    "product_stock": 30,
+    "categoryNames": [
+      "Điện thoại"
+    ],
+    "brandName": "Samsung",
+    "status": 1
+  },
+  {
+    "name": "Samsung Odyssey G7 32 inch",
+    "sku": "SS-G7-32",
+    "price": 699.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/81S6P-eAByL._AC_SL1500_.jpg",
+    "description": "1000R Curved Gaming Monitor, 240Hz, 1ms.",
+    "product_stock": 15,
+    "categoryNames": [
+      "Màn hình"
+    ],
+    "brandName": "Samsung",
+    "status": 1
+  },
+  {
+    "name": "Sony PlayStation 5 Slim",
+    "sku": "SONY-PS5-SLIM",
+    "price": 499.00,
+    "thumbnail": "https://gmedia.playstation.com/is/image/SIEPDC/ps5-slim-disc-console-front-standing-image-01-en-13oct23",
+    "description": "Ultra-High Speed SSD, Ray Tracing, 4K-TV Gaming.",
+    "product_stock": 40,
+    "categoryNames": [
+      "Máy chơi game"
+    ],
+    "brandName": "Sony",
+    "status": 1
+  },
+  {
+    "name": "Sony WH-1000XM5 Headphones",
+    "sku": "SONY-XM5-BLK",
+    "price": 348.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/61QUiWCv6tL._AC_SL1500_.jpg",
+    "description": "Industry Leading Noise Canceling, Auto NC Optimizer.",
+    "product_stock": 60,
+    "categoryNames": [
+      "Âm thanh"
+    ],
+    "brandName": "Sony",
+    "status": 1
+  },
+  {
+    "name": "ASUS ROG Zephyrus G14",
+    "sku": "ASUS-G14-2024",
+    "price": 1899.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/719hE3T8yvL._AC_SL1500_.jpg",
+    "description": "Ryzen 9, RTX 4070, 32GB RAM, 1TB SSD.",
+    "product_stock": 12,
+    "categoryNames": [
+      "Laptop"
+    ],
+    "brandName": "Asus",
+    "status": 1
+  },
+  {
+    "name": "ASUS TUF Gaming VG27AQ",
+    "sku": "ASUS-VG27AQ",
+    "price": 280.50,
+    "thumbnail": "https://m.media-amazon.com/images/I/71p0v7G87pL._AC_SL1500_.jpg",
+    "description": "27 inch WQHD (2560x1440) IPS, 165Hz.",
+    "product_stock": 25,
+    "categoryNames": [
+      "Màn hình"
+    ],
+    "brandName": "Asus",
+    "status": 1
+  },
+  {
+    "name": "Dell XPS 15 9530",
+    "sku": "DELL-XPS15-OLED",
+    "price": 2199.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/71X8kGq-SBL._AC_SL1500_.jpg",
+    "description": "Intel i9-13700H, 3.5K OLED Touch, 32GB RAM.",
+    "product_stock": 8,
+    "categoryNames": [
+      "Laptop"
+    ],
+    "brandName": "Dell",
+    "status": 1
+  },
+  {
+    "name": "Dell UltraSharp U2723QE",
+    "sku": "DELL-U2723QE",
+    "price": 580.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/718y9p9WlLL._AC_SL1500_.jpg",
+    "description": "27 inch 4K USB-C Hub Monitor, IPS Black technology.",
+    "product_stock": 22,
+    "categoryNames": [
+      "Màn hình"
+    ],
+    "brandName": "Dell",
+    "status": 1
+  },
+  {
+    "name": "Logitech MX Master 3S",
+    "sku": "LOGI-MX3S-GRY",
+    "price": 99.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/61ni3t1ryQL._AC_SL1500_.jpg",
+    "description": "Quiet Clicks, 8K DPI Any Surface Tracking.",
+    "product_stock": 150,
+    "categoryNames": [
+      "Chuột & Bàn phím"
+    ],
+    "brandName": "Logitech",
+    "status": 1
+  },
+  {
+    "name": "Logitech G Pro X Superlight",
+    "sku": "LOGI-GPRO-SL-WHT",
+    "price": 145.20,
+    "thumbnail": "https://m.media-amazon.com/images/I/51Us7b9N6NL._AC_SL1500_.jpg",
+    "description": "Ultra-lightweight wireless gaming mouse, 63g.",
+    "product_stock": 85,
+    "categoryNames": [
+      "Chuột & Bàn phím"
+    ],
+    "brandName": "Logitech",
+    "status": 1
+  },
+  {
+    "name": "Xiaomi 14 Ultra",
+    "sku": "XI-14U-512-BLK",
+    "price": 1099.00,
+    "thumbnail": "https://i02.appmifile.com/834_operator_vn/18/03/2024/76199852f8be009e455959e4c1971764.png",
+    "description": "Leica Optical Lens, Snapdragon 8 Gen 3.",
+    "product_stock": 18,
+    "categoryNames": [
+      "Điện thoại"
+    ],
+    "brandName": "Xiaomi",
+    "status": 1
+  },
+  {
+    "name": "Xiaomi Mi Band 8",
+    "sku": "XI-BAND-8",
+    "price": 45.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/51Y8h-B-QNL._AC_SL1200_.jpg",
+    "description": "1.62 inch AMOLED, 150+ Sports Modes.",
+    "product_stock": 300,
+    "categoryNames": [
+      "Đồng hồ thông minh"
+    ],
+    "brandName": "Xiaomi",
+    "status": 1
+  },
+  {
+    "name": "LG C3 55 inch OLED TV",
+    "sku": "LG-C3-55-OLED",
+    "price": 1399.00,
+    "thumbnail": "https://www.lg.com/vn/images/tivi/md08002621/gallery/D-01.jpg",
+    "description": "OLED55C3PSA, 4K OLED evo, a9 AI Processor Gen6.",
+    "product_stock": 10,
+    "categoryNames": [
+      "Màn hình"
+    ],
+    "brandName": "LG",
+    "status": 1
+  },
+  {
+    "name": "LG Gram 17 (2023)",
+    "sku": "LG-GRAM-17-I7",
+    "price": 1450.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/71Dzhd6f-pL._AC_SL1500_.jpg",
+    "description": "Ultra-Lightweight Laptop, Intel i7, 16GB RAM.",
+    "product_stock": 14,
+    "categoryNames": [
+      "Laptop"
+    ],
+    "brandName": "LG",
+    "status": 1
+  },
+  {
+    "name": "MSI GeForce RTX 4080",
+    "sku": "MSI-RTX-4080-X",
+    "price": 1199.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/81+N-P7J0TL._AC_SL1500_.jpg",
+    "description": "Gaming X Trio, 16GB GDDR6X, Ada Lovelace Architecture.",
+    "product_stock": 5,
+    "categoryNames": [
+      "Linh kiện PC"
+    ],
+    "brandName": "MSI",
+    "status": 1
+  },
+  {
+    "name": "MSI Stealth 16 Studio",
+    "sku": "MSI-ST16-STUDIO",
+    "price": 2399.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/71Y8UfH1y1L._AC_SL1500_.jpg",
+    "description": "Slim & Light Gaming Laptop, i9-13900H, RTX 4070.",
+    "product_stock": 7,
+    "categoryNames": [
+      "Laptop"
+    ],
+    "brandName": "MSI",
+    "status": 1
+  },
+  {
+    "name": "Marshall Stanmore III",
+    "sku": "MARSHALL-ST-3-BRN",
+    "price": 379.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/71L-fP6D7YL._AC_SL1500_.jpg",
+    "description": "Bluetooth Speaker, Re-engineered soundstage.",
+    "product_stock": 35,
+    "categoryNames": [
+      "Âm thanh"
+    ],
+    "brandName": "Marshall",
+    "status": 1
+  },
+  {
+    "name": "Marshall Motif II A.N.C.",
+    "sku": "MARSHALL-MOTIF-2",
+    "price": 199.00,
+    "thumbnail": "https://m.media-amazon.com/images/I/61M-0u2-7DL._AC_SL1500_.jpg",
+    "description": "Active Noise Cancellation, 30h Wireless Playtime.",
+    "product_stock": 55,
+    "categoryNames": [
+      "Âm thanh"
+    ],
+    "brandName": "Marshall",
+    "status": 1
+  }
+]

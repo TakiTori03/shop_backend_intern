@@ -12,10 +12,9 @@ import com.shop.apiservice.repository.CategoryRepository;
 import com.shop.apiservice.repository.ProductRepository;
 import com.shop.apiservice.repository.specification.ProductSpecs;
 import com.shop.apiservice.service.ProductService;
-import com.shop.shopcommon.constant.AppConstants;
-import com.shop.shopcommon.constant.FieldName;
-import com.shop.shopcommon.constant.MessageKeys;
-import com.shop.shopcommon.constant.ResourceName;
+import com.shop.shopcommon.constant.*;
+import com.shop.shopcommon.dto.event.ProductChangedEvent;
+import com.shop.shopcommon.dto.search.ProductSearchDTO;
 import com.shop.shopcommon.entity.Brand;
 import com.shop.shopcommon.entity.Category;
 import com.shop.shopcommon.entity.Product;
@@ -25,6 +24,7 @@ import com.shop.shopcommon.util.SortUtil;
 import com.shop.shopcommon.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -49,6 +49,7 @@ public class ProductServiceImpl implements ProductService {
     private final RedisService redisService;
     private final BrandRepository brandRepository;
     private final CategoryRepository categoryRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     //danh cho client
     @Override
@@ -137,7 +138,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
 
-    //tao san pham moi & viewcount = 0 (chu y sau khi tao sku & slug product la contant)
+    //tao san pham moi & viewcount = 0 (chu y sau khi tao sku & slug product la constant)
     @Override
     @Transactional
     public ProductResponse createProduct(ProductRequest request) {
@@ -158,7 +159,7 @@ public class ProductServiceImpl implements ProductService {
             throw new ResourceNotFoundException(ResourceName.CATEGORY, FieldName.ID, request.getCategoryIds());
         }
         product.setCategories(categories);
-
+        product.setProductImgs(request.getProductImgs());
         String baseSlug = StringUtil.toSlug(request.getName());
         product.setSlug(baseSlug + "-" + request.getSku().toLowerCase());
 
@@ -170,6 +171,9 @@ public class ProductServiceImpl implements ProductService {
 
         //cache eviction
         redisService.clearProductRelatedCache(savedProduct.getSlug());
+
+        //ban su kien len eventBridge
+        eventPublisher.publishEvent(ProductChangedEvent.of(EntityActionType.CREATED, new ProductSearchDTO(savedProduct)));
 
         return productMapper.entityToResponse(savedProduct);
     }
@@ -216,6 +220,9 @@ public class ProductServiceImpl implements ProductService {
 
         // 7. Xóa Cache (Eviction)
         redisService.clearProductRelatedCache(product.getSlug());
+
+        //ban su kien len eventBridge
+        eventPublisher.publishEvent(ProductChangedEvent.of(EntityActionType.UPDATED, new ProductSearchDTO(savedProduct)));
         return productMapper.entityToResponse(savedProduct);
     }
 
@@ -230,5 +237,8 @@ public class ProductServiceImpl implements ProductService {
 
         //xoa cache
         redisService.clearProductRelatedCache(product.getSlug());
+
+        //ban su kien len eventBridge
+        eventPublisher.publishEvent(ProductChangedEvent.of(EntityActionType.DELETED, new ProductSearchDTO(product)));
     }
 }

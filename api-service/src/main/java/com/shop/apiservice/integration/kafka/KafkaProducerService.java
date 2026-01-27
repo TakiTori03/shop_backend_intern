@@ -2,6 +2,7 @@ package com.shop.apiservice.integration.kafka;
 
 import com.shop.shopcommon.constant.KafkaTopics;
 import com.shop.shopcommon.dto.event.NotificationEvent;
+import com.shop.shopcommon.dto.event.ProductChangedEvent;
 import com.shop.shopcommon.dto.event.ViewCountEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,5 +23,10 @@ public class KafkaProducerService {
     public void sendProductViewEvent(ViewCountEvent event) {
         log.info("Cap nhat view count event cho slug: {} với {} lượt xem", event.slug(), event.view());
         kafkaTemplate.send(KafkaTopics.VIEWCOUNT_TOPIC, event);
+    }
+
+    public void sendESChangedEvent(ProductChangedEvent event) {
+        log.info("Cap nhat product ES cho product : {} ", event.product().getName());
+        kafkaTemplate.send(KafkaTopics.ESCHANGED_TOPIC, event);
     }
 }

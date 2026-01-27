@@ -17,7 +17,7 @@ import java.util.Set;
 public class ProductViewBufferTask {
     private final RedisService redisService;
     private final KafkaProducerService kafkaProducer;
-
+    
     @Scheduled(fixedRate = 60000)
     public void flushViewCountToKafka() {
         try {
@@ -32,7 +32,7 @@ public class ProductViewBufferTask {
                     if (view != null && view > 0) {
                         // Đẩy vào Kafka để Service khác xử lý ghi xuống DB
                         log.debug("Flushing view count {} for product {}", view, slug);
-                        kafkaProducer.sendProductViewEvent(new ViewCountEvent(slug, view));
+                        kafkaProducer.sendProductViewEvent(ViewCountEvent.of(slug, view));
                     }
 
                 } catch (Exception e) {

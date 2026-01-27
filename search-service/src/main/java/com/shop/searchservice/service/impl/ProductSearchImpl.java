@@ -1,9 +1,8 @@
 package com.shop.searchservice.service.impl;
 
 import co.elastic.clients.elasticsearch._types.query_dsl.*;
-import com.shop.searchservice.document.ProductDocument;
-import com.shop.searchservice.dto.ClientProductSearchResponse;
 import com.shop.searchservice.service.ProductSearchService;
+import com.shop.shopcommon.document.ProductDocument;
 import com.shop.shopcommon.util.SortUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,7 +24,7 @@ public class ProductSearchImpl implements ProductSearchService {
     private final ElasticsearchOperations elasticsearchOperations;
 
     @Override
-    public Page<ClientProductSearchResponse> getAllProducts(int page, int size, String filter, String sort, String search, boolean saleable, boolean newable) {
+    public Page<com.shop.shopcommon.dto.search.ProductSearchDTO> getAllProducts(int page, int size, String filter, String sort, String search, boolean saleable, boolean newable) {
 
         //toa dynamic query
 
@@ -47,13 +46,18 @@ public class ProductSearchImpl implements ProductSearchService {
         }
 
         // Search: Tìm kiếm đa trường (Name, Brand, Category)
+        Query mainQuery;
         if (StringUtils.hasText(search)) {
-            boolQuery.must(m -> m.multiMatch(mm -> mm
+            mainQuery = new MultiMatchQuery.Builder()
                     .query(search)
-                    .fields("name^3", "brandName^2", "categories") // Boosting: Tên quan trọng nhất
+                    .fields("name^3", "brandName^2", "categories")
                     .fuzziness("AUTO")
-                    .type(TextQueryType.BestFields)));
+                    .type(TextQueryType.BestFields)
+                    .build()._toQuery();
+        } else {
+            mainQuery = new MatchAllQuery.Builder().build()._toQuery();
         }
+        boolQuery.must(mainQuery);
 
         // Scoring: Lay san pham uu tien moi nhat va co viewCount cao nhat
         var functionScore = FunctionScoreQuery.of(f -> f
@@ -61,12 +65,13 @@ public class ProductSearchImpl implements ProductSearchService {
                 .functions(fn -> fn.fieldValueFactor(fv -> fv
                         .field("viewCount")
                         .factor(0.1d)
-                        .modifier(FieldValueFactorModifier.Log1p)))
+                        .modifier(FieldValueFactorModifier.Log1p)
+                        .missing(1.0d)))
                 .boostMode(FunctionBoostMode.Multiply));
 
 
         //  Build Native Query
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page - 1, size);
         NativeQuery query = NativeQuery.builder()
                 .withQuery(functionScore._toQuery())
                 .withPageable(pageable)
@@ -83,9 +88,9 @@ public class ProductSearchImpl implements ProductSearchService {
     }
 
 
-    private ClientProductSearchResponse mapToResponse(SearchHit<ProductDocument> hit) {
+    private com.shop.shopcommon.dto.search.ProductSearchDTO mapToResponse(SearchHit<ProductDocument> hit) {
         ProductDocument doc = hit.getContent();
-        return ClientProductSearchResponse.builder()
+        return com.shop.shopcommon.dto.search.ProductSearchDTO.builder()
                 .id(doc.getId())
                 .name(doc.getName())
                 .slug(doc.getSlug())
@@ -93,6 +98,9 @@ public class ProductSearchImpl implements ProductSearchService {
                 .brandName(doc.getBrandName())
                 .categories(doc.getCategories())
                 .viewCount(doc.getViewCount())
+                .createdAt(doc.getCreatedAt())
+                .status(doc.getStatus())
+                .thumbnail(doc.getThumbnail())
                 .build();
     }
 

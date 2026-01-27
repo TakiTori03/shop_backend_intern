@@ -1,10 +1,9 @@
 package com.shop.apiservice.dto.auth;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.shop.shopcommon.dto.TimeResponse;
 import com.shop.shopcommon.entity.User;
-import com.shop.shopcommon.util.DateUtil;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,7 +35,8 @@ public class UserInfoDTO extends TimeResponse implements Serializable {
     private String address;
 
     @JsonProperty("date_of_birth")
-    @JsonDeserialize(using = DateUtil.class)
+//    @JsonDeserialize(using = DateUtil.class)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Instant dateOfBirth;
 
     private Integer status = 0;

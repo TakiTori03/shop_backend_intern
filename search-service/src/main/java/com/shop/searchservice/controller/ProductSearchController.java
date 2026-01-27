@@ -1,6 +1,5 @@
 package com.shop.searchservice.controller;
 
-import com.shop.searchservice.dto.ClientProductSearchResponse;
 import com.shop.searchservice.service.ProductSearchService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.dto.ListResponse;
@@ -21,7 +20,7 @@ public class ProductSearchController {
     private final ProductSearchService searchService;
 
     @GetMapping("/products")
-    public ResponseEntity<ListResponse<ClientProductSearchResponse>> search(
+    public ResponseEntity<ListResponse<com.shop.shopcommon.dto.search.ProductSearchDTO>> search(
             @RequestParam(name = "q", required = false) String query,
             @RequestParam(name = "page", defaultValue = AppConstants.DEFAULT_PAGE_NUMBER) int page,
             @RequestParam(name = "size", defaultValue = AppConstants.DEFAULT_PAGE_SIZE) int size,
@@ -32,7 +31,7 @@ public class ProductSearchController {
 
         log.info("REST request to search products. Query: [{}], Filter: [{}], Sort: [{}]", query, filter, sort);
 
-        Page<ClientProductSearchResponse> response = searchService.getAllProducts(
+        Page<com.shop.shopcommon.dto.search.ProductSearchDTO> response = searchService.getAllProducts(
                 page, size, filter, sort, query, saleable, newable
         );
 

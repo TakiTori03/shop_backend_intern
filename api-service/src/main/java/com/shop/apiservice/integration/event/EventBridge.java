@@ -3,6 +3,7 @@ package com.shop.apiservice.integration.event;
 import com.shop.apiservice.integration.kafka.KafkaProducerService;
 import com.shop.apiservice.service.UserSessionService;
 import com.shop.shopcommon.dto.event.NotificationEvent;
+import com.shop.shopcommon.dto.event.ProductChangedEvent;
 import com.shop.shopcommon.dto.event.ViewCountEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,20 +18,28 @@ public class EventBridge {
     private final KafkaProducerService kafkaProducerService;
     private final UserSessionService userSessionService;
 
-    //gui kafka cho notification (tam thoi bao gom ca xu ly session cho soft task)
+    //gui kafka cho notification
 //    @Async
-    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleNotificationEvent(NotificationEvent event) {
         log.info("Đang xử lý event tại thread: {}", Thread.currentThread().getName());
-        //day len kafka gui mail cho user
         kafkaProducerService.sendNotification(event);
     }
 
     //gui kafka cho viewcount feature
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleViewCountEvent(ViewCountEvent event) {
-        //day len kafka gui mail cho user
+        log.info("Đang xử lý event tại thread: {}", Thread.currentThread().getName());
         kafkaProducerService.sendProductViewEvent(event);
     }
+
+    //gui kafka cho update product ES
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleESChangedEvent(ProductChangedEvent event) {
+        log.info("Đang xử lý event tại thread: {}", Thread.currentThread().getName());
+        kafkaProducerService.sendESChangedEvent(event);
+
+    }
+
 
 }
