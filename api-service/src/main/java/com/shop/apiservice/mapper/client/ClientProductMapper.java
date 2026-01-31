@@ -3,7 +3,7 @@ package com.shop.apiservice.mapper.client;
 import com.shop.apiservice.dto.client.product.ClientBrandResponse;
 import com.shop.apiservice.dto.client.product.ClientCategoryResponse;
 import com.shop.apiservice.dto.client.product.ClientProductDetailResponse;
-import com.shop.apiservice.dto.client.product.ClientProductReponse;
+import com.shop.apiservice.dto.client.product.ClientProductResponse;
 import com.shop.shopcommon.entity.Product;
 import org.springframework.stereotype.Component;
 
@@ -13,8 +13,8 @@ import java.util.stream.Collectors;
 @Component
 public class ClientProductMapper {
 
-    public ClientProductReponse toListedResponse(Product product) {
-        ClientProductReponse response = new ClientProductReponse();
+    public ClientProductResponse toListedResponse(Product product) {
+        ClientProductResponse response = new ClientProductResponse();
         response.setId(product.getId());
         response.setName(product.getName());
         response.setPrice(product.getPrice());

@@ -18,5 +18,5 @@ public abstract class SoftDeleteEntity extends BaseEntity {
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
-    
+
 }

@@ -3,12 +3,12 @@ package com.shop.apiservice.dto.auth;
 import com.shop.shopcommon.constant.MessageKeys;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
-@Getter
-@Setter
-public class RegisterRequest extends UserInfoDTO{
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class RegisterRequest extends UserInfoDTO {
     public static final int PASSWORD_MIN_LENGTH = 4;
 
     public static final int PASSWORD_MAX_LENGTH = 100;

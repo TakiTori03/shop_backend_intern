@@ -3,7 +3,7 @@ package com.shop.apiservice.integration.redis;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shop.apiservice.dto.client.product.ClientProductDetailResponse;
-import com.shop.apiservice.dto.client.product.ClientProductReponse;
+import com.shop.apiservice.dto.client.product.ClientProductResponse;
 import com.shop.shopcommon.constant.MailActionType;
 import com.shop.shopcommon.constant.RedisKeys;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class RedisService {
-
-
+    
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
     private final Random random = new Random();
@@ -169,17 +168,17 @@ public class RedisService {
         log.info("Cache cleared for slug: {} and pattern: {}", slug, pattern);
     }
 
-    public void saveProductList(Page<ClientProductReponse> listResponse) {
+    public void saveProductList(Page<ClientProductResponse> listResponse) {
         redisTemplate.opsForValue().set(RedisKeys.PRODUCT_LIST_PREFIX, listResponse, 60, TimeUnit.MINUTES);
     }
 
-    public Page<ClientProductReponse> getCachedProductList() {
+    public Page<ClientProductResponse> getCachedProductList() {
         try {
             Object data = redisTemplate.opsForValue().get(RedisKeys.PRODUCT_LIST_PREFIX);
             if (data == null) return null;
 
             // Dùng ObjectMapper để convert về đúng DTO
-            return objectMapper.convertValue(data, new TypeReference<Page<ClientProductReponse>>() {
+            return objectMapper.convertValue(data, new TypeReference<Page<ClientProductResponse>>() {
             });
         } catch (Exception e) {
             log.error("Redis Cache Error: {}", e.getMessage());

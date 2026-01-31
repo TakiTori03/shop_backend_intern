@@ -7,5 +7,5 @@ public interface ProductSearchService {
 
     public Page<com.shop.shopcommon.dto.search.ProductSearchDTO> getAllProducts(
             int page, int size, String filter, String sort,
-            String search, boolean saleable, boolean newable);
+            String query, boolean saleable, boolean newable);
 }

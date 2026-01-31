@@ -44,7 +44,7 @@ public class ProductDataSeeder {
             });
 
             for (ProductManualDTO dto : dtos) {
-                // 2. Kiểm tra Unique SKU (Chống Duplicate)
+                // 2. Kiểm tra Unique SKU
                 if (productRepository.existsBySku(dto.getSku())) {
                     continue;
                 }
@@ -65,7 +65,7 @@ public class ProductDataSeeder {
                     continue;
                 }
 
-                // 4. Map dữ liệu vào Entity Product (Khớp Schema của bạn)
+                // 4. Map dữ liệu vào Entity Product
                 Product product = new Product();
                 product.setName(dto.getName());
                 product.setSku(dto.getSku());
@@ -81,7 +81,7 @@ public class ProductDataSeeder {
                 product.setBrand(brand);
                 product.setCategories(categories);
 
-                // 5. Tạo Slug (Y hệt hàm createProduct của bạn)
+                // 5. Tạo Slug
                 String baseSlug = StringUtil.toSlug(dto.getName());
                 product.setSlug(baseSlug + "-" + dto.getSku().toLowerCase());
 
@@ -89,7 +89,7 @@ public class ProductDataSeeder {
                 Product savedProduct = productRepository.save(product);
 
 
-                // 7. BẮN EVENT KAFKA (Dùng ProductSearchDTO đã có sẵn trong dự án)
+                // 7. BẮN EVENT KAFKA
                 eventPublisher.publishEvent(ProductChangedEvent.of(
                         EntityActionType.CREATED,
                         new ProductSearchDTO(savedProduct)

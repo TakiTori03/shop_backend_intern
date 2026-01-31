@@ -7,6 +7,8 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,13 +71,20 @@ public class ProductSpecs {
 //        };
 //    }
 
-    public static Specification<Product> buildClientSpec(String filter, String search, boolean saleable) {
+    public static Specification<Product> buildClientSpec(String filter, String search, Boolean saleable, Boolean newable) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("isDeleted"), false)); //chi san pham chua softdelete
             predicates.add(cb.equal(root.get("status"), 1)); // Chỉ san pham dang ban
 
-            if (saleable) predicates.add(cb.greaterThan(root.get("productStock"), 0));
+            if (newable != null && newable) {
+                //hardcode san pham moi nhat duoc tao trong 7 ngay
+                Instant limitTime = Instant.now().minus(7, ChronoUnit.DAYS);
+                predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), limitTime));
+            }
+
+            //hien tai saleable nghia la con hang
+            if (saleable != null && saleable) predicates.add(cb.greaterThan(root.get("productStock"), 0));
 
             applySearchAndFilter(filter, search, root, cb, predicates);
 
@@ -88,7 +97,7 @@ public class ProductSpecs {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (showDeleted == null || !showDeleted) {
+            if (showDeleted != null && showDeleted) {
                 predicates.add(cb.equal(root.get("isDeleted"), false));
             }
             if (status != null) {
@@ -104,7 +113,7 @@ public class ProductSpecs {
 
     //dung chung cho search & filter
     private static void applySearchAndFilter(String filter, String search, Root<Product> root, CriteriaBuilder cb, List<Predicate> predicates) {
-        // Search:
+        // Search: theo field name, sku
         if (search != null && !search.isBlank()) {
             String pattern = "%" + search.toLowerCase() + "%";
             predicates.add(cb.or(
@@ -113,7 +122,7 @@ public class ProductSpecs {
             ));
         }
 
-        // Filter
+        // Filter: theo categories , brand (theo name) hoac theo cac field khac
         if (filter != null && !filter.isBlank()) {
             for (String part : filter.split(";")) {
                 String[] kv = part.split(":");
@@ -121,8 +130,11 @@ public class ProductSpecs {
                     String key = kv[0];
                     String value = kv[1];
                     switch (key) {
-                        case "categories" ->
-                                predicates.add(cb.equal(root.join("categories", JoinType.INNER).get("name"), value));
+                        case "categories" -> {
+                            for (String category : value.split(",")) {
+                                predicates.add(cb.equal(root.join("categories", JoinType.INNER).get("name"), category));
+                            }
+                        }
                         case "brand" -> predicates.add(cb.equal(root.join("brand", JoinType.INNER).get("name"), value));
                         default -> predicates.add(cb.equal(root.get(key), value));
                     }

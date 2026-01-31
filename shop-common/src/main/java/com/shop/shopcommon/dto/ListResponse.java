@@ -32,5 +32,17 @@ public class ListResponse<T> {
     public static <T, E> ListResponse<T> of(List<T> content, Page<E> page) {
         return new ListResponse<>(content, page);
     }
+
+    public static <T> ListResponse<T> of(List<T> content, int pageNumber, int pageSize,
+                                         long totalElements, int totalPages, boolean isLast) {
+        return ListResponse.<T>builder()
+                .content(content)
+                .pageNumber(pageNumber)
+                .pageSize(pageSize)
+                .totalElements(totalElements)
+                .totalPages(totalPages)
+                .isLast(isLast)
+                .build();
+    }
 }
 

@@ -1,7 +1,7 @@
 package com.shop.apiservice.service.impl;
 
 import com.shop.apiservice.dto.client.product.ClientProductDetailResponse;
-import com.shop.apiservice.dto.client.product.ClientProductReponse;
+import com.shop.apiservice.dto.client.product.ClientProductResponse;
 import com.shop.apiservice.dto.product.ProductRequest;
 import com.shop.apiservice.dto.product.ProductResponse;
 import com.shop.apiservice.integration.redis.RedisService;
@@ -53,16 +53,16 @@ public class ProductServiceImpl implements ProductService {
 
     //danh cho client
     @Override
-    public Page<ClientProductReponse> getAllProducts(int page, int size, String filter, String sort, String search, boolean saleable, boolean newable) {
+    public Page<ClientProductResponse> getAllProducts(int page, int size, String filter, String sort, String search, Boolean saleable, Boolean newable) {
 
         // 1. Kiểm tra xem đây có phải là yêu cầu Mặc định (Trang chủ) không
         boolean isDefaultAll = (page == Integer.parseInt(AppConstants.DEFAULT_PAGE_NUMBER)) &&
                 (size == Integer.parseInt(AppConstants.DEFAULT_PAGE_SIZE)) &&
-                (sort == null && filter == null && search == null && !saleable && !newable);
+                (sort == null && filter == null && search == null && saleable == null && newable == null);
 
         // 2. Nếu là Mặc định -> Thử lấy từ Cache trước
         if (isDefaultAll) {
-            Page<ClientProductReponse> cached = redisService.getCachedProductList();
+            Page<ClientProductResponse> cached = redisService.getCachedProductList();
             if (cached != null) {
                 log.debug("Cache Hit cho trang chủ sản phẩm");
                 return cached;
@@ -74,9 +74,9 @@ public class ProductServiceImpl implements ProductService {
                 ? PageRequest.of(page - 1, size)
                 : PageRequest.of(page - 1, size, SortUtil.parse(sort));
 
-        Specification<Product> spec = ProductSpecs.buildClientSpec(filter, search, saleable);
+        Specification<Product> spec = ProductSpecs.buildClientSpec(filter, search, saleable, newable);
         Page<Product> productPage = productRepository.findAll(spec, pageable);
-        Page<ClientProductReponse> response = productPage.map(clientProductMapper::toListedResponse);
+        Page<ClientProductResponse> response = productPage.map(clientProductMapper::toListedResponse);
 
         // 4. Nếu là Mặc định và vừa query DB xong -> Nạp vào Cache cho lần sau
         if (isDefaultAll) {
@@ -121,7 +121,7 @@ public class ProductServiceImpl implements ProductService {
 
     //danh cho admin
     @Override
-    public Page<ProductResponse> getAllProductsForAdmin(int page, int size, String filter, String sort, String search, Integer status, boolean showDeleted) {
+    public Page<ProductResponse> getAllProductsForAdmin(int page, int size, String filter, String sort, String search, Integer status, Boolean showDeleted) {
         Pageable pageable = (sort == null) ? PageRequest.of(page - 1, size) : PageRequest.of(page - 1, size, SortUtil.parse(sort));
         Specification<Product> spec = ProductSpecs.buildAdminSpec(filter, search, status, showDeleted);
         Page<Product> productPage = productRepository.findAll(spec, pageable);

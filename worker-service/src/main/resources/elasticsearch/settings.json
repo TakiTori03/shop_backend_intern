@@ -6,7 +6,8 @@
         "stopwords": "_vietnamese_"
       },
       "vi_icu_folding": {
-        "type": "icu_folding"
+        "type": "icu_folding",
+        "unicode_set_filter": "[]"
       }
     },
     "analyzer": {

@@ -27,7 +27,7 @@ public class ProductController {
             @RequestParam(name = "sort", required = false) @Nullable String sort,
             @RequestParam(name = "search", required = false) @Nullable String search,
             @RequestParam(name = "status", required = false) Integer status,
-            @RequestParam(name = "isDeleted", required = false) boolean showDeleted) {
+            @RequestParam(name = "isDeleted", required = false) Boolean showDeleted) {
 
         Page<ProductResponse> response = productService.getAllProductsForAdmin(page, size, filter, sort, search, status, showDeleted);
 
@@ -69,7 +69,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<?>> softDeletProduct(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<?>> softDeleteProduct(@PathVariable Long id) {
         productService.softDeleteProduct(id);
         return ResponseEntity.ok(ApiResponse.builder().success(true).build());
     }

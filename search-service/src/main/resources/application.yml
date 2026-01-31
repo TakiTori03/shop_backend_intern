@@ -14,6 +14,8 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Ho_Chi_Minh
 
+grpc:
+  port: 9090
 
 logging:
   level:

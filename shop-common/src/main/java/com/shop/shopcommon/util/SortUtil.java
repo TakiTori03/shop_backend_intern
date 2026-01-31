@@ -12,8 +12,8 @@ public class SortUtil {
         if ("random".equalsIgnoreCase(effectiveSort)) return Sort.unsorted();
 
         String[] parts = effectiveSort.split(",");
-        String property = parts[0];
-        Sort.Direction direction = (parts.length > 1 && "asc".equalsIgnoreCase(parts[1]))
+        String property = parts[0].trim();
+        Sort.Direction direction = (parts.length > 1 && "asc".equalsIgnoreCase(parts[1].trim()))
                 ? Sort.Direction.ASC : Sort.Direction.DESC;
 
         return Sort.by(direction, property);

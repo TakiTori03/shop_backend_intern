@@ -6,15 +6,15 @@ import com.shop.shopcommon.dto.TimeResponse;
 import com.shop.shopcommon.entity.User;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.Instant;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserInfoDTO extends TimeResponse implements Serializable {

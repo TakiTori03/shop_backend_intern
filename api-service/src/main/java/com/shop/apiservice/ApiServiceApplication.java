@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "com.shop.shopcommon"
 })
 @EnableScheduling
+
 public class ApiServiceApplication {
 
     public static void main(String[] args) {

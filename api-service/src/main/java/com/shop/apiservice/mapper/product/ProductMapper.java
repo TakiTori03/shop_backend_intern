@@ -10,6 +10,5 @@ import org.mapstruct.Mapper;
 
 @Mapper(config = GlobalMapperConfiguration.class, uses = {BrandMapper.class, CategoryMapper.class})
 public interface ProductMapper extends GenericMapper<Product, ProductRequest, ProductResponse> {
-    @Override
-    ProductResponse entityToResponse(Product entity);
+    
 }

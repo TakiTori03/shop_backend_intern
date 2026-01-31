@@ -1,13 +1,11 @@
 package com.shop.apiservice.dto.product;
 
 import com.shop.shopcommon.dto.TimeResponse;
-import lombok.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@Data
 public class ReviewResponse extends TimeResponse {
     private Long id;
     private Long productId;

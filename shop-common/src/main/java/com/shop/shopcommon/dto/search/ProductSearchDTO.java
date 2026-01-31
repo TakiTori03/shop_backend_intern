@@ -1,7 +1,11 @@
 package com.shop.shopcommon.dto.search;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.shop.shopcommon.entity.Category;
 import com.shop.shopcommon.entity.Product;
+import com.shop.shopcommon.util.DateUtil;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +20,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ProductSearchDTO implements Serializable {
     private String id;
     private String name;
@@ -23,7 +28,7 @@ public class ProductSearchDTO implements Serializable {
     private BigDecimal price;
     private String thumbnail;
 
-    private String brandName;
+    private String brand;
     private List<String> categories;
 
     private Long viewCount;
@@ -31,6 +36,9 @@ public class ProductSearchDTO implements Serializable {
     private Integer status;
 
     private Boolean isDeleted;
+
+    @JsonDeserialize(using = DateUtil.class)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Instant createdAt;
 
 
@@ -40,11 +48,9 @@ public class ProductSearchDTO implements Serializable {
         this.slug = product.getSlug();
         this.price = product.getPrice();
         this.thumbnail = product.getThumbnail();
-        this.brandName = product.getBrand().getName();
+        this.brand = product.getBrand().getName();
         this.categories = product.getCategories().stream().map(Category::getName).toList();
-       
         this.viewCount = product.getViewCount();
-
         this.isDeleted = product.isDeleted();
         this.createdAt = product.getCreatedAt();
         this.status = product.getStatus();

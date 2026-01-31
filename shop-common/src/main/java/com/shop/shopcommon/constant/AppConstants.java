@@ -12,7 +12,7 @@ public interface AppConstants {
     String BACKEND_HOST = "http://localhost:8088";
 
     String DEFAULT_PAGE_NUMBER = "1";
-    String DEFAULT_PAGE_SIZE = "100";
+    String DEFAULT_PAGE_SIZE = "15";
     String DEFAULT_SORT = "id,desc";
 
     String DEFAULT_AVATAR = "1w1k3hefzsnfjaf";
@@ -21,11 +21,8 @@ public interface AppConstants {
 
     String[] PUBLIC_API_PATH = {
             "/cloudinary-api/images/**",
-            "/ws/**",
-            "/client-api/products/**",
-            "/client-api/reviews/**",
-            "/client-api/categories/**",
-            "/internal/seed/products"
+            "/internal/seed/products",
+            BACKEND_PREFIX + "/auth/**"
     };
 
 }

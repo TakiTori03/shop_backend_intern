@@ -45,7 +45,7 @@ public class ESChangedConsumer {
         doc.setName(dto.getName());
         doc.setSlug(dto.getSlug());
         doc.setPrice(dto.getPrice());
-        doc.setBrandName(dto.getBrandName());
+        doc.setBrand(dto.getBrand());
         doc.setCategories(dto.getCategories());
         doc.setViewCount(dto.getViewCount());
         doc.setStatus(dto.getStatus());

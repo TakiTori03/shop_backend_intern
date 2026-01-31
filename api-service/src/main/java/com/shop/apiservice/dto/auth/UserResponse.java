@@ -4,9 +4,11 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.shop.shopcommon.dto.TimeResponse;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.time.Instant;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 public class UserResponse extends TimeResponse {
     private Long id;

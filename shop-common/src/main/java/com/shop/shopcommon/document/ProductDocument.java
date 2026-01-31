@@ -27,7 +27,7 @@ public class ProductDocument {
     private BigDecimal price;
 
     @Field(type = FieldType.Keyword)
-    private String brandName;
+    private String brand;
 
     @Field(type = FieldType.Keyword, index = false)
     private String thumbnail;

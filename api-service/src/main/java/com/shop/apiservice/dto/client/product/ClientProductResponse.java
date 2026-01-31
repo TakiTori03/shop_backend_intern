@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 @Data
-public class ClientProductReponse {
+public class ClientProductResponse {
     private Long id;
     private String name;
     private String slug;
@@ -15,5 +15,5 @@ public class ClientProductReponse {
     private ClientBrandResponse brand;
     private Set<ClientCategoryResponse> categories;
     private boolean isAvailable;
-  
+
 }

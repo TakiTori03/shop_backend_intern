@@ -1,7 +1,6 @@
 package com.shop.apiservice.integration.event;
 
 import com.shop.apiservice.integration.kafka.KafkaProducerService;
-import com.shop.apiservice.service.UserSessionService;
 import com.shop.shopcommon.dto.event.NotificationEvent;
 import com.shop.shopcommon.dto.event.ProductChangedEvent;
 import com.shop.shopcommon.dto.event.ViewCountEvent;
@@ -16,7 +15,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @RequiredArgsConstructor
 public class EventBridge {
     private final KafkaProducerService kafkaProducerService;
-    private final UserSessionService userSessionService;
 
     //gui kafka cho notification
 //    @Async

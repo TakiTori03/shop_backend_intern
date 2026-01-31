@@ -1,12 +1,8 @@
 package com.shop.apiservice.dto.product;
 
-import lombok.*;
+import lombok.Data;
 
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+@Data
 public class ReviewRequest {
     private Long productId;
     private Long userId;
