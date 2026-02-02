@@ -24,6 +24,8 @@ public class NotificationConsumer {
             case ACTIVATED_ACCOUNT -> "mail/activation-email";
             case RESET_PASSWORD -> "mail/forgotpassword-email";
             case DELETED_ACCOUNT -> "mail/deletedaccount-email";
+            case CREATED_ACCOUNT -> "mail/createdaccount-email";
+            case RESET_PASSS_ADMIN -> "mail/resetpasswordadmin-email";
             default -> "mail/default-email";
         };
 

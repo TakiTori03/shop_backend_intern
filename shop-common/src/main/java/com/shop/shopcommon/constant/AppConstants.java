@@ -22,7 +22,16 @@ public interface AppConstants {
     String[] PUBLIC_API_PATH = {
             "/cloudinary-api/images/**",
             "/internal/seed/products",
-            BACKEND_PREFIX + "/auth/**"
+            "/client-api/v1/products"
     };
+
+    String[] ADMIN_API_PATH = {
+            "/api/v1/users/**",
+            "/api/v1/products/**",
+            "/api/v1/categories/**",
+            "/api/v1/brands/**",
+            "/api/v1/reviews/**"
+    };
+    String[] CLIENT_API_PATH = {"/client-api/v1/**"};
 
 }

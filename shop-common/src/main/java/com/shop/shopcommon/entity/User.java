@@ -63,10 +63,11 @@ public class User extends SoftDeleteEntity implements SoftDeletable {
     private List<Review> reviews = new ArrayList<>();
 
     @Override
-    public void maskUniqueFields() {
+    public void maskDeleted() {
         String suffix = "_del_" + System.currentTimeMillis();
         this.email = this.email + suffix;
-
+        super.setDeleted(true);
+        super.setDeletedAt(Instant.now());
     }
 
 //    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)

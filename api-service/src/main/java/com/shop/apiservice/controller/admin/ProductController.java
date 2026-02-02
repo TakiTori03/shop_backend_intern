@@ -1,7 +1,7 @@
 package com.shop.apiservice.controller.admin;
 
-import com.shop.apiservice.dto.product.ProductRequest;
-import com.shop.apiservice.dto.product.ProductResponse;
+import com.shop.apiservice.dto.admin.product.ProductRequest;
+import com.shop.apiservice.dto.admin.product.ProductResponse;
 import com.shop.apiservice.service.ProductService;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.dto.ApiResponse;

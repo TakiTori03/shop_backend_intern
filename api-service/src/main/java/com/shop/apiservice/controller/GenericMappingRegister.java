@@ -1,7 +1,7 @@
 package com.shop.apiservice.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.shop.apiservice.dto.product.*;
+import com.shop.apiservice.dto.admin.product.*;
 import com.shop.apiservice.mapper.product.BrandMapper;
 import com.shop.apiservice.mapper.product.CategoryMapper;
 import com.shop.apiservice.mapper.product.ReviewMapper;

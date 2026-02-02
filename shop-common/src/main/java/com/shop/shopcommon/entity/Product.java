@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -75,7 +76,9 @@ public class Product extends SoftDeleteEntity implements SoftDeletable {
     private List<Review> reviews = new ArrayList<>();
 
     @Override
-    public void maskUniqueFields() {
+    public void maskDeleted() {
+        super.setDeleted(true);
+        super.setDeletedAt(Instant.now());
     }
 }
 

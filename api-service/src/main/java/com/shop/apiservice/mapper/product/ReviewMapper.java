@@ -1,8 +1,8 @@
 package com.shop.apiservice.mapper.product;
 
 import com.shop.apiservice.component.MapperEntityResolver;
-import com.shop.apiservice.dto.product.ReviewRequest;
-import com.shop.apiservice.dto.product.ReviewResponse;
+import com.shop.apiservice.dto.admin.product.ReviewRequest;
+import com.shop.apiservice.dto.admin.product.ReviewResponse;
 import com.shop.apiservice.mapper.GenericMapper;
 import com.shop.shopcommon.entity.Review;
 import com.shop.shopcommon.mapper.GlobalMapperConfiguration;

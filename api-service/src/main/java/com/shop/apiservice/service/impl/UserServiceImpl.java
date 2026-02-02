@@ -1,11 +1,15 @@
 package com.shop.apiservice.service.impl;
 
+import com.shop.apiservice.dto.admin.user.UserRequest;
+import com.shop.apiservice.dto.admin.user.UserResponse;
 import com.shop.apiservice.dto.auth.LoginResponse;
 import com.shop.apiservice.dto.auth.TokenDTO;
 import com.shop.apiservice.dto.auth.UserInfoDTO;
 import com.shop.apiservice.integration.redis.RedisService;
+import com.shop.apiservice.mapper.admin.UserMapper;
 import com.shop.apiservice.repository.RoleRepository;
 import com.shop.apiservice.repository.UserRepository;
+import com.shop.apiservice.repository.specification.UserSpecs;
 import com.shop.apiservice.security.SecurityUtils;
 import com.shop.apiservice.service.UserService;
 import com.shop.apiservice.service.UserSessionService;
@@ -17,9 +21,14 @@ import com.shop.shopcommon.exception.AppException;
 import com.shop.shopcommon.exception.ErrorCode;
 import com.shop.shopcommon.exception.payload.ResourceNotFoundException;
 import com.shop.shopcommon.util.RandomUtil;
+import com.shop.shopcommon.util.SortUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
@@ -45,6 +54,7 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
     private final RedisService redisService;
     private final ApplicationEventPublisher eventPublisher;
+    private final UserMapper userMapper;
 
     @Override
     @Transactional
@@ -287,6 +297,108 @@ public class UserServiceImpl implements UserService {
         log.debug("Updated password for user: {}", user);
         userRepository.save(user);
     }
+
+    @Override
+    public Page<UserResponse> getAllUsers(int page, int size, String filter, String sort, String search, Integer status, Boolean showDeleted) {
+        Pageable pageable = (sort == null) ? PageRequest.of(page - 1, size) : PageRequest.of(page - 1, size, SortUtil.parse(sort));
+        Specification<User> spec = UserSpecs.buildSpec(filter, search, status, showDeleted);
+        Page<User> userPage = userRepository.findAll(spec, pageable);
+        return userPage.map(userMapper::entityToResponse);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse createUserByAdmin(UserRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
+
+        User user = userMapper.requestToEntity(request);
+
+        //tao pass ngau nhien cho user
+        String plainPass = RandomUtil.generatePassword();
+        user.setPassword(passwordEncoder.encode(plainPass));
+
+        // set status active
+        user.setStatus(1);
+
+        user = userRepository.save(user);
+        log.debug("Created Information for User: {}", user);
+
+        //ban su kien sang kafka de Worker gui email
+
+        sendNotification(request.getEmail(), plainPass, MailActionType.CREATED_ACCOUNT, "Created account!");
+        return userMapper.entityToResponse(user);
+    }
+
+    @Override
+    public UserResponse getUserById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.USER, FieldName.ID, id));
+        return userMapper.entityToResponse(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse updateUser(Long id, UserRequest request) {
+        final User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.USER, FieldName.ID, id));
+
+        Optional.ofNullable(request.getName()).ifPresent(user::setName);
+        Optional.ofNullable(request.getPhoneNumber()).ifPresent(user::setPhoneNumber);
+        Optional.ofNullable(request.getAddress()).ifPresent(user::setAddress);
+        Optional.ofNullable(request.getAvatar()).ifPresent(user::setAvatar);
+        Optional.ofNullable(request.getDateOfBirth()).ifPresent(user::setDateOfBirth);
+
+        Optional.ofNullable(request.getGender())
+                .ifPresent(g -> user.setGender(GenderEnum.fromString(g)));
+        //thay doi status neu co
+        Optional.ofNullable(request.getStatus()).ifPresent(user::setStatus);
+
+        Optional.ofNullable(request.getRole()).ifPresent(role -> {
+            if (!role.equals(user.getRole().getName())) {
+                Role newRole = roleRepository.findById(role)
+                        .orElseThrow(() -> new ResourceNotFoundException(ResourceName.ROLE, FieldName.ID, role));
+                user.setRole(newRole);
+            }
+        });
+
+        userRepository.save(user);
+        return userMapper.entityToResponse(user);
+    }
+
+    @Override
+    public void softDeleteUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.USER, FieldName.ID, id));
+
+        user.maskDeleted();
+        userRepository.save(user);
+        log.debug("User with id: {} has been soft deleted", id);
+
+        //xoa user session
+        userSessionService.deleteALlSessionsByUserId(id);
+
+        //ban su kien len eventBridge
+        sendNotification(user.getEmail(), user.getName(), MailActionType.DELETED_ACCOUNT, "Account deleted!");
+    }
+
+    @Override
+    public void resetPasswordByAdmin(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.USER, FieldName.ID, id));
+
+        //tao pass ngau nhien cho user
+        String plainPass = RandomUtil.generatePassword();
+        user.setPassword(passwordEncoder.encode(plainPass));
+
+        userRepository.save(user);
+        log.debug("Reset password for user: {}", user);
+
+        //ban su kien sang kafka de Worker gui email
+        sendNotification(user.getEmail(), plainPass, MailActionType.RESET_PASSS_ADMIN, "Account password rested!");
+    }
+
 
     private void sendNotification(String email, String key, MailActionType type, String subject) {
         // Phát sự kiện nội bộ thay vì gọi trực tiếp Kafka

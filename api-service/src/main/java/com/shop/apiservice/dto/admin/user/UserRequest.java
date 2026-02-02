@@ -1,6 +1,8 @@
-package com.shop.apiservice.dto.auth;
+package com.shop.apiservice.dto.admin.user;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.shop.shopcommon.util.DateUtil;
 import lombok.Data;
 
 import java.time.Instant;
@@ -9,8 +11,6 @@ import java.time.Instant;
 public class UserRequest {
 
     private String email;
-
-    private String password;
 
     private String name;
 
@@ -22,7 +22,7 @@ public class UserRequest {
     private String address;
 
     @JsonProperty("date_of_birth")
-//    @JsonDeserialize(using = DateUtil.class)
+    @JsonDeserialize(using = DateUtil.class)
     private Instant dateOfBirth;
 
     private String avatar;

@@ -1,8 +1,8 @@
-package com.shop.apiservice.mapper.auth;
+package com.shop.apiservice.mapper.admin;
 
 import com.shop.apiservice.component.MapperEntityResolver;
-import com.shop.apiservice.dto.auth.UserRequest;
-import com.shop.apiservice.dto.auth.UserResponse;
+import com.shop.apiservice.dto.admin.user.UserRequest;
+import com.shop.apiservice.dto.admin.user.UserResponse;
 import com.shop.apiservice.mapper.GenericMapper;
 import com.shop.shopcommon.entity.User;
 import com.shop.shopcommon.mapper.GlobalMapperConfiguration;
@@ -14,12 +14,11 @@ import org.mapstruct.MappingTarget;
 public interface UserMapper extends GenericMapper<User, UserRequest, UserResponse> {
     @Override
     @Mapping(target = "role", source = "role", qualifiedByName = "resolveRole")
-    @Mapping(target = "password", source = "password", qualifiedByName = "hashPassword")
+    @Mapping(target = "status", ignore = true)
     User requestToEntity(UserRequest request);
 
     @Override
-    @Mapping(target = "role", source = "role", qualifiedByName = "resolveRole")
-    @Mapping(target = "password", source = "password", qualifiedByName = "hashPassword")
+    @Mapping(target = "role", ignore = true)
     @Mapping(target = "email", ignore = true)
     User partialUpdate(@MappingTarget User entity, UserRequest request);
 

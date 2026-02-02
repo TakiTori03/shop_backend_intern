@@ -54,7 +54,7 @@ public class UserInfoDTO extends TimeResponse implements Serializable {
         this.address = user.getAddress();
         this.phoneNumber = user.getPhoneNumber();
         this.dateOfBirth = user.getDateOfBirth();
-        this.gender = (user.getGender() != null) ? user.getGender().toString() : "UNKNOWN";
+        this.gender = (user.getGender() != null) ? user.getGender().toString() : null;
         this.status = user.getStatus();
         this.avatar = user.getAvatar();
         this.role = user.getRole().getName();

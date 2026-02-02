@@ -97,7 +97,7 @@ public class ProductSpecs {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (showDeleted != null && showDeleted) {
+            if (showDeleted != null && !showDeleted) {
                 predicates.add(cb.equal(root.get("isDeleted"), false));
             }
             if (status != null) {
@@ -127,15 +127,18 @@ public class ProductSpecs {
             for (String part : filter.split(";")) {
                 String[] kv = part.split(":");
                 if (kv.length == 2) {
-                    String key = kv[0];
-                    String value = kv[1];
+                    String key = kv[0].trim();
+                    String value = kv[1].trim();
                     switch (key) {
                         case "categories" -> {
                             for (String category : value.split(",")) {
-                                predicates.add(cb.equal(root.join("categories", JoinType.INNER).get("name"), category));
+                                predicates.add(cb.equal(root.join("categories", JoinType.INNER).get("name"), category.trim()));
                             }
                         }
                         case "brand" -> predicates.add(cb.equal(root.join("brand", JoinType.INNER).get("name"), value));
+                        case "minPrice" ->
+                                predicates.add(cb.greaterThanOrEqualTo(root.get("price"), Long.valueOf(value)));
+                        case "maxPrice" -> predicates.add(cb.lessThanOrEqualTo(root.get("price"), Long.valueOf(value)));
                         default -> predicates.add(cb.equal(root.get(key), value));
                     }
                 }

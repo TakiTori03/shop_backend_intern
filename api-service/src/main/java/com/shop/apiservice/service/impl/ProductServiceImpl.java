@@ -1,9 +1,9 @@
 package com.shop.apiservice.service.impl;
 
+import com.shop.apiservice.dto.admin.product.ProductRequest;
+import com.shop.apiservice.dto.admin.product.ProductResponse;
 import com.shop.apiservice.dto.client.product.ClientProductDetailResponse;
 import com.shop.apiservice.dto.client.product.ClientProductResponse;
-import com.shop.apiservice.dto.product.ProductRequest;
-import com.shop.apiservice.dto.product.ProductResponse;
 import com.shop.apiservice.integration.redis.RedisService;
 import com.shop.apiservice.mapper.client.ClientProductMapper;
 import com.shop.apiservice.mapper.product.ProductMapper;
@@ -230,7 +230,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, id));
 
-        product.setDeleted(true);
+        product.maskDeleted();
         productRepository.save(product);
         log.debug("Product with id: {} has been soft deleted", id);
 

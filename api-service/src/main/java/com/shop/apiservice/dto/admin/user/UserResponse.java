@@ -1,4 +1,4 @@
-package com.shop.apiservice.dto.auth;
+package com.shop.apiservice.dto.admin.user;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;

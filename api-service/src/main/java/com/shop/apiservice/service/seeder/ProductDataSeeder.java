@@ -3,7 +3,7 @@ package com.shop.apiservice.service.seeder;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.shop.apiservice.dto.product.ProductManualDTO;
+import com.shop.apiservice.dto.admin.product.ProductManualDTO;
 import com.shop.apiservice.repository.BrandRepository;
 import com.shop.apiservice.repository.CategoryRepository;
 import com.shop.apiservice.repository.ProductRepository;

@@ -1,4 +1,4 @@
-package com.shop.apiservice.dto.product;
+package com.shop.apiservice.dto.admin.product;
 
 
 import lombok.Data;

@@ -25,8 +25,8 @@ public enum ErrorCode {
     INVALID_TOKEN(1011, MessageKeys.TOKEN_INVALID, HttpStatus.BAD_REQUEST),
     SESSION_NOT_EXISTED(1012, MessageKeys.SESSION_NOT_EXISTED, HttpStatus.BAD_REQUEST),
     RESET_TOKEN_ALREADY_SENT(1014, MessageKeys.ACCOUNT_RESETKEY_ALREADY_SENT, HttpStatus.BAD_REQUEST),
-    ACCOUNT_IS_DELETED(1015, MessageKeys.ACCOUNT_IS_DELETED, HttpStatus.BAD_REQUEST);
-
+    ACCOUNT_IS_DELETED(1015, MessageKeys.ACCOUNT_IS_DELETED, HttpStatus.BAD_REQUEST),
+    EMAIL_EXISTED(1002, MessageKeys.EMAIL_EXISTED, HttpStatus.BAD_REQUEST);
 
     private final int code;
     private final String message;

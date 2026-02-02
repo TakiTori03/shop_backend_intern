@@ -24,10 +24,10 @@ public class MapperEntityResolver {
 
     private final RoleRepository roleRepository;
 
-    @Named("hashPassword")
-    public String hashPassword(String password) {
-        return (password == null || password.isBlank()) ? null : passwordEncoder.encode(password);
-    }
+//    @Named("hashPassword")
+//    public String hashPassword(String password) {
+//        return (password == null || password.isBlank()) ? null : passwordEncoder.encode(password);
+//    }
 
     @Named("resolveRole")
     public Role resolveRole(String role) {

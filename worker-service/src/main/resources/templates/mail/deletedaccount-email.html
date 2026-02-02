@@ -1,43 +1,32 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Thông báo xóa tài khoản</title>
-    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/>
+    <meta charset="UTF-8"/>
 </head>
-<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-<div style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-    <h2 style="color: #f44336;">Tài khoản của bạn đã được xóa thành công</h2>
+<body style="font-family: Arial, sans-serif; color: #333; line-height: 1.5;">
+<div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h2 style="color: #d93025;">Xác nhận xóa tài khoản</h2>
 
     <p>Chào <strong th:text="${name}">Khách hàng</strong>,</p>
 
-    <p>Chúng tôi gửi email này để xác nhận rằng tài khoản liên kết với email <strong th:text="${email}">email@example.com</strong>
-        đã được xóa khỏi hệ thống của Shop theo yêu cầu của bạn.</p>
-
-    <div style="background-color: #fff3f3; padding: 15px; border-radius: 5px; border-left: 5px solid #f44336;">
-        <p style="margin: 0; font-size: 0.9em;">
-            <strong>Lưu ý:</strong> Mọi thông tin cá nhân và dữ liệu liên quan đã được xử lý theo chính sách bảo mật của
-            chúng tôi. Bạn sẽ không còn nhận được các thông báo từ hệ thống và không thể đăng nhập bằng tài khoản này
-            nữa.
-        </p>
-    </div>
-
-    <p>Nếu việc xóa tài khoản này là một sự nhầm lẫn hoặc bạn muốn quay lại với chúng tôi trong tương lai, bạn luôn có
-        thể đăng ký một tài khoản mới tại liên kết bên dưới:</p>
-
-    <a style="background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;"
-       th:href="${frontEndUrl} + '/register'">
-        Đăng ký tài khoản mới
-    </a>
-
-    <p style="margin-top: 30px;">
-        Cảm ơn bạn đã đồng hành cùng chúng tôi trong thời gian qua.<br/>
-        Trân trọng,<br/>
-        <strong>Đội ngũ Shop.</strong>
+    <p>Tài khoản liên kết với email <strong th:text="${email}"></strong> đã được xóa khỏi hệ thống <strong>Shop</strong>.
     </p>
 
-    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
-    <p style="font-size: 0.8em; color: #999; text-align: center;">
-        Đây là email tự động, vui lòng không trả lời email này.
+    <p style="background: #fdf2f2; padding: 10px; border-radius: 4px; font-size: 0.9em;">
+        Mọi dữ liệu cá nhân của bạn đã được xử lý theo chính sách bảo mật. Bạn sẽ không thể đăng nhập bằng tài khoản này
+        nữa.
+    </p>
+
+    <p>Nếu đây là nhầm lẫn, bạn có thể đăng ký tài khoản mới tại đây:</p>
+
+    <a style="background: #28a745; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;"
+       th:href="${frontEndUrl} + '/register'">
+        Đăng ký lại
+    </a>
+
+    <p style="margin-top: 25px;">
+        Cảm ơn bạn đã đồng hành cùng chúng tôi.<br/>
+        <strong>Đội ngũ Shop.</strong>
     </p>
 </div>
 </body>
