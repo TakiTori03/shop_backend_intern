@@ -2,10 +2,8 @@ package com.shop.shopcommon.dto.search;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.shop.shopcommon.entity.Category;
 import com.shop.shopcommon.entity.Product;
-import com.shop.shopcommon.util.DateUtil;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -37,7 +35,7 @@ public class ProductSearchDTO implements Serializable {
 
     private Boolean isDeleted;
 
-    @JsonDeserialize(using = DateUtil.class)
+    //    @JsonDeserialize(using = DateUtil.class)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Instant createdAt;
 

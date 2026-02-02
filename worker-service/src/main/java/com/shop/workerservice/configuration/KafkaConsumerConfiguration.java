@@ -2,7 +2,8 @@ package com.shop.workerservice.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.kafka.core.KafkaOperations;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
@@ -11,10 +12,16 @@ import org.springframework.util.backoff.FixedBackOff;
 public class KafkaConsumerConfiguration {
 
     @Bean
-    public DefaultErrorHandler errorHandler(KafkaOperations<Object, Object> template) {
+    public KafkaTemplate<String, Object> dltTemplate(ProducerFactory<String, Object> pf) {
+        return new KafkaTemplate<>(pf);
+    }
+
+    @Bean
+    public DefaultErrorHandler errorHandler(KafkaTemplate<String, Object> dltTemplate) {
+        // Nếu xử lý lỗi, đẩy sang topic mặc định là {topic_gốc}.DLT
+        var recoverer = new DeadLetterPublishingRecoverer(dltTemplate);
+
         // Thử lại 3 lần, mỗi lần cách nhau 5 giây
-        var recoverer = new DeadLetterPublishingRecoverer(template);
-        var backOff = new FixedBackOff(5000L, 3);
-        return new DefaultErrorHandler(recoverer, backOff);
+        return new DefaultErrorHandler(recoverer, new FixedBackOff(5000L, 3));
     }
 }

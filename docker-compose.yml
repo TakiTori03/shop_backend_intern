@@ -75,7 +75,6 @@ services:
   elasticsearch:
     image: elasticsearch:8.15.0
     container_name: shop-elasticsearch
-    user: root
     restart: always
     ports:
       - "9200:9200"
@@ -84,7 +83,9 @@ services:
       - xpack.security.enabled=false # Tắt để dev nhanh, không cần setup SSL phức tạp
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m" # Giới hạn RAM 512MB
     command: >
-      sh -c "bin/elasticsearch-plugin install --batch analysis-icu && 
+      sh -c "if [ ! -d plugins/analysis-icu ]; then
+               bin/elasticsearch-plugin install --batch analysis-icu;
+             fi;
              /usr/local/bin/docker-entrypoint.sh elasticsearch"
     volumes:
       - es_data:/usr/share/elasticsearch/data

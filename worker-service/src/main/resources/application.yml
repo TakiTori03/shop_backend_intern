@@ -37,7 +37,14 @@ spring:
       properties:
         spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
         spring.json.trusted.packages: "com.shop.*"
+        spring.json.use.type.headers: true
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Phải khớp với ByteArraySerializer để xử lý được cả dữ liệu thô (byte array)
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      properties:
+        spring.json.add.type.headers: true
 
   mail:
     host: smtp.gmail.com
