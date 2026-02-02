@@ -10,6 +10,7 @@ import com.shop.apiservice.mapper.product.ProductMapper;
 import com.shop.apiservice.repository.BrandRepository;
 import com.shop.apiservice.repository.CategoryRepository;
 import com.shop.apiservice.repository.ProductRepository;
+import com.shop.apiservice.repository.ReviewRepository;
 import com.shop.apiservice.repository.specification.ProductSpecs;
 import com.shop.apiservice.service.ProductService;
 import com.shop.shopcommon.constant.*;
@@ -50,6 +51,7 @@ public class ProductServiceImpl implements ProductService {
     private final BrandRepository brandRepository;
     private final CategoryRepository categoryRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final ReviewRepository reviewRepository;
 
     //danh cho client
     @Override
@@ -112,6 +114,8 @@ public class ProductServiceImpl implements ProductService {
         ClientProductDetailResponse clientProductDetailResponse = clientProductMapper.toDetailResponse(product);
         redisService.incrementViewCount(product.getSlug());
         clientProductDetailResponse.setViewCount(redisService.getViewCount(slug));
+        clientProductDetailResponse.setAverageRate(reviewRepository.getAverageRateByProductId(product.getId()));
+        clientProductDetailResponse.setTotalReviews(reviewRepository.countReviewByProductId(product.getId()));
 
         //nap lai cache
         redisService.saveProductDetail(slug, clientProductDetailResponse);

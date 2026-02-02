@@ -22,5 +22,5 @@ public class ClientProductDetailResponse {
     private Long viewCount;
     private Integer status;
     private Double averageRate;
-    private Integer totalReviews;
+    private Long totalReviews;
 }

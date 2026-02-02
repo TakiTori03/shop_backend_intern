@@ -19,9 +19,10 @@ public class MessageKeys {
     public static final String TOKEN_EXPIRATION_TIME = "token.expiration.time";
     public static final String NOT_FOUND = "not_found";
     public static final String USER_EXISTED = "user.existed";
-    public static final String COMMENT_NOT_FOUND = "comment.not_found";
-    public static final String UPDATE_COMMENT_SUCCESS = "comment.update.success";
-    public static final String COMMENT_INSERT_SUCCESS = "comment.insert.success";
+    public static final String REVIEW_NOT_FOUND = "review.not_found";
+    public static final String UPDATE_REVIEW_SUCCESS = "review.update.success";
+    public static final String REVIEW_INSERT_SUCCESS = "review.insert.success";
+    public static final String REVIEW_NOT_ALLOWED = "review.not.allowed";
     public static final String ACCOUNT_IS_DELETED = "account.deleted";
     // validation
     public static final String ERROR_MESSAGE = "message.error";
@@ -31,13 +32,7 @@ public class MessageKeys {
     public static final String RETYPE_PASSWORD_REQUIRED = "retype_password.required";
     public static final String ROLE_REQUIRED = "role_required";
     public static final String PRODUCT_ID_REQUIRED = "product_id_required";
-    public static final String IMAGE_SIZE_REQUIRED = "image_size_required";
-    public static final String PRODUCT_TITLE_REQUIRED = "product_title_required";
-    public static final String PRODUCT_TITLE_SIZE_REQUIRED = "product_title_size_required";
-    public static final String PRODUCT_PRICE_MIN_REQUIRED = "product_price_min_required";
-    public static final String PRODUCT_PRICE_MAX_REQUIRED = "product_price_max_required";
     public static final String USER_ID_REQUIRED = "user_id_required";
-    public static final String NUMBER_OF_PRODUCT_REQUIRED = "number_of_product.required";
     public static final String CATEGORIES_NAME_REQUIRED = "categories_name.required";
     public static final String Product_SKU_EXISTED = "product_sku_existed";
 
@@ -74,8 +69,8 @@ public class MessageKeys {
 
     public static final String CREATE_PRODUCT_SUCCESS = "product.create.successfully";
     public static final String CREATE_PRODUCT_FAILED = "product.create.failed";
-    public static final String DELETE_COMMENT_SUCCESS = "comment.delete.success";
-    public static final String DELETE_COMMENT_FAILED = "comment.delete.failed";
+    public static final String DELETE_REVIEW_SUCCESS = "review.delete.success";
+    public static final String DELETE_REVIEW_FAILED = "review.delete.failed";
 
     public static final String GET_INFORMATION_FAILED = "get.information.data.failed";
     public static final String GET_INFORMATION_SUCCESS = "get.information.data.success";

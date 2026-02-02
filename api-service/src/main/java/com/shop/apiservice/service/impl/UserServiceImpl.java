@@ -372,6 +372,9 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceName.USER, FieldName.ID, id));
 
+        String mailOrigin = user.getEmail();
+        String nameOrigin = user.getName();
+
         user.maskDeleted();
         userRepository.save(user);
         log.debug("User with id: {} has been soft deleted", id);
@@ -380,7 +383,7 @@ public class UserServiceImpl implements UserService {
         userSessionService.deleteALlSessionsByUserId(id);
 
         //ban su kien len eventBridge
-        sendNotification(user.getEmail(), user.getName(), MailActionType.DELETED_ACCOUNT, "Account deleted!");
+        sendNotification(mailOrigin, nameOrigin, MailActionType.DELETED_ACCOUNT, "Account deleted!");
     }
 
     @Override
