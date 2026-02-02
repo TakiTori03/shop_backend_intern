@@ -66,36 +66,5 @@ spring:
     cache: false
 
 
-# Actuator & Metrics
-management:
-  endpoints:
-    web:
-      exposure:
-        include: prometheus, health, info, tracing # Thêm tracing vào exposure
-  endpoint:
-    health:
-      show-details: always
-    prometheus:
-      enabled: true
-
-  # Cấu hình Tracing (Phần mới cần thêm)
-  tracing:
-    sampling:
-      probability: 1.0 # Lưu lại 100% vết (Dev mode), môi trường thật thường để 0.1
-    propagation:
-      type: b3, w3c    # Hỗ trợ nhiều chuẩn truyền Trace ID để tương thích tốt nhất
-  zipkin:
-    tracing:
-      endpoint: http://localhost:9411/api/v2/spans # Nơi đẩy dữ liệu trace về
-
-  metrics:
-    tags:
-      application: ${spring.application.name}
-    distribution:
-      percentiles-histogram:
-        http.server.requests: true # Giúp vẽ biểu đồ Latency chính xác hơn trên Grafana
-
-# Tích hợp Trace ID vào Log để soi lỗi
-logging:
-  pattern:
-    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+  config:
+    import: "optional:classpath:common-observability.yml"
