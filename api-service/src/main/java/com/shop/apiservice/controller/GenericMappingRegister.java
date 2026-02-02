@@ -17,7 +17,7 @@ import com.shop.shopcommon.entity.Brand;
 import com.shop.shopcommon.entity.Category;
 import com.shop.shopcommon.entity.Review;
 import jakarta.annotation.PostConstruct;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -29,7 +29,6 @@ import org.springframework.web.util.pattern.PathPatternParser;
 import java.util.List;
 
 @Component
-@AllArgsConstructor
 public class GenericMappingRegister {
     private final ApplicationContext context;
     private final RequestMappingHandlerMapping handlerMapping;
@@ -41,6 +40,25 @@ public class GenericMappingRegister {
     private GenericService<Category, CategoryRequest, CategoryResponse> categoryService;
     private GenericService<Brand, BrandRequest, BrandResponse> brandService;
     private GenericService<Review, ReviewRequest, ReviewResponse> reviewService;
+
+    public GenericMappingRegister(
+            ApplicationContext context,
+            @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping handlerMapping,
+            GenericController<BrandRequest, BrandResponse> brandController,
+            GenericController<CategoryRequest, CategoryResponse> categoryController,
+            GenericController<ReviewRequest, ReviewResponse> reviewController,
+            GenericService<Category, CategoryRequest, CategoryResponse> categoryService,
+            GenericService<Brand, BrandRequest, BrandResponse> brandService,
+            GenericService<Review, ReviewRequest, ReviewResponse> reviewService) {
+        this.context = context;
+        this.handlerMapping = handlerMapping;
+        this.brandController = brandController;
+        this.categoryController = categoryController;
+        this.reviewController = reviewController;
+        this.categoryService = categoryService;
+        this.brandService = brandService;
+        this.reviewService = reviewService;
+    }
 
     // ham tao api
     private <I, O> void register(String resource,

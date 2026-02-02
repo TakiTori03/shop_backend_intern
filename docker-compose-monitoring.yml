@@ -1,0 +1,62 @@
+services:
+  # --- METRICS: Prometheus ---
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: shop-prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle' # Cho phép reload cấu hình mà không cần restart
+    ports:
+      - "9099:9090"
+    networks:
+      - shop-network
+
+  # --- TRACING: Zipkin ---
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: shop-zipkin
+    restart: always
+    ports:
+      - "9411:9411"
+    networks:
+      - shop-network
+
+  # --- LOGGING: Loki (Lưu trữ log) ---
+  loki:
+    image: grafana/loki:latest
+    container_name: shop-loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - shop-network
+
+  # --- VISUALIZATION: Grafana ---
+  grafana:
+    image: grafana/grafana:latest
+    container_name: shop-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - shop-network
+    depends_on:
+      - prometheus
+      - loki
+      - zipkin
+
+networks:
+  shop-network:
+    external: true
+    name: shop_backend_shop-network
+
+volumes:
+  prometheus_data:
+  grafana_data:

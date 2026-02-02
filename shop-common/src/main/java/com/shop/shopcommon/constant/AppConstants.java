@@ -22,7 +22,8 @@ public interface AppConstants {
     String[] PUBLIC_API_PATH = {
             "/cloudinary-api/images/**",
             "/internal/seed/products",
-            "/client-api/v1/products"
+            "/client-api/v1/products",
+            "/actuator/**"
     };
 
     String[] ADMIN_API_PATH = {
