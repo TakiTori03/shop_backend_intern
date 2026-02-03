@@ -103,4 +103,5 @@ public interface CrudService<ID, I, O> {
                 .map(mapper::entityToResponse)
                 .orElseThrow(() -> new ResourceNotFoundException(resourceName, FieldName.ID, id));
     }
+
 }

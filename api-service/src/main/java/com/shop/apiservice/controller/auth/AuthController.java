@@ -1,5 +1,6 @@
 package com.shop.apiservice.controller.auth;
 
+import com.shop.apiservice.component.LocalizationUtil;
 import com.shop.apiservice.dto.auth.*;
 import com.shop.apiservice.service.UserService;
 import com.shop.shopcommon.constant.AppConstants;
@@ -7,6 +8,7 @@ import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -24,21 +26,21 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/registration")
-    public ResponseEntity<ApiResponse<?>> registerAccount(@RequestBody RegisterRequest request) {
-        userService.registerUser(request, request.getPassword());
+    public ResponseEntity<ApiResponse<?>> registerAccount(@Valid @RequestBody RegisterRequest request) {
+        userService.registerUser(request);
 
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
-                .message(MessageKeys.REGISTER_ACCOUNT_SUCCESS)
+                .message(LocalizationUtil.toLocale(MessageKeys.REGISTER_ACCOUNT_SUCCESS))
                 .build());
     }
 
     @PostMapping("/registration/resend")
-    public ResponseEntity<ApiResponse<?>> resendActivation(@RequestBody EmailDTO request) {
+    public ResponseEntity<ApiResponse<?>> resendActivation(@Valid @RequestBody EmailDTO request) {
         userService.resendActivationKey(request.getEmail());
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
-                .message(MessageKeys.ACCOUNT_RESEND_ACTIVATEDKEY_SUCCESS)
+                .message(LocalizationUtil.toLocale(MessageKeys.ACCOUNT_RESEND_ACTIVATEDKEY_SUCCESS))
                 .build());
     }
 
@@ -53,7 +55,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<?>> login(@RequestBody LoginRequest userDTO, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> login(@Valid @RequestBody LoginRequest userDTO, HttpServletRequest request) {
         log.debug("Login request: {}", userDTO);
         String userAgent = request.getHeader("User-Agent");
         String ipAddress = request.getRemoteAddr();
@@ -69,25 +71,27 @@ public class AuthController {
                 .headers(httpHeaders)
                 .body(ApiResponse.builder()
                         .success(true)
+                        .message(LocalizationUtil.toLocale(MessageKeys.LOGIN_SUCCESS))
                         .payload(response)
                         .build());
 
     }
 
     @PostMapping("/refresh-token")
-    public ResponseEntity<ApiResponse<?>> refreshToken(@RequestBody RefreshTokenDTO request) {
+    public ResponseEntity<ApiResponse<?>> refreshToken(@Valid @RequestBody RefreshTokenDTO request) {
 
         LoginResponse response = userService.refreshToken(request.getRefreshToken());
 
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
+                .message(LocalizationUtil.toLocale(MessageKeys.REFRESH_TOKEN_SUCCESS))
                 .payload(response)
                 .build());
 
     }
 
     @PostMapping(path = "/forgot-password")
-    public ResponseEntity<ApiResponse<?>> forgotPassword(@RequestBody EmailDTO request) {
+    public ResponseEntity<ApiResponse<?>> forgotPassword(@Valid @RequestBody EmailDTO request) {
         userService.forgetPassword(request.getEmail());
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
@@ -95,17 +99,18 @@ public class AuthController {
     }
 
     @PutMapping(path = "/reset-password")
-    public ResponseEntity<ApiResponse<?>> resetPassword(@RequestBody ForgotPasswordDTO forgotPasswordDTO,
+    public ResponseEntity<ApiResponse<?>> resetPassword(@Valid @RequestBody ForgotPasswordDTO forgotPasswordDTO,
                                                         @RequestParam(value = "email") String email,
                                                         @RequestParam(value = "key") String key
     ) {
-
 
         userService.resetPassword(forgotPasswordDTO.getNewPassword(),
                 email, key);
 
         return ResponseEntity.ok(ApiResponse.builder()
-                .success(true).build());
+                .success(true)
+                .message(LocalizationUtil.toLocale(MessageKeys.RESET_PASSWORD_SUCCESS))
+                .build());
 
     }
 
@@ -114,6 +119,7 @@ public class AuthController {
         userService.logout();
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
+                .message(LocalizationUtil.toLocale(MessageKeys.LOGOUT_SUCCESS))
                 .build());
 
     }
@@ -123,6 +129,7 @@ public class AuthController {
         userService.logoutAllDevices();
         return ResponseEntity.ok(ApiResponse.builder()
                 .success(true)
+                .message(LocalizationUtil.toLocale(MessageKeys.LOGOUT_ALL_SUCCESS))
                 .build());
 
     }

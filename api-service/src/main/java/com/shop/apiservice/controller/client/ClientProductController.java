@@ -1,9 +1,11 @@
 package com.shop.apiservice.controller.client;
 
+import com.shop.apiservice.component.LocalizationUtil;
 import com.shop.apiservice.dto.client.product.ClientProductDetailResponse;
 import com.shop.apiservice.dto.client.product.ClientProductResponse;
 import com.shop.apiservice.service.ProductService;
 import com.shop.shopcommon.constant.AppConstants;
+import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.dto.ApiResponse;
 import com.shop.shopcommon.dto.ListResponse;
 import com.shop.shopcommon.dto.search.ProductSearchDTO;
@@ -48,6 +50,7 @@ public class ClientProductController {
         Page<ClientProductResponse> response = productService.getAllProducts(page, size, filter, sort, search, saleable, newable);
         return ResponseEntity.ok(ApiResponse.<ListResponse<ClientProductResponse>>builder()
                 .success(true)
+                .message(LocalizationUtil.toLocale(MessageKeys.GET_ALL_PRODUCT_SUCCESS))
                 .payload(ListResponse.of(response.getContent(), response))
                 .build());
     }
@@ -57,6 +60,7 @@ public class ClientProductController {
         ClientProductDetailResponse product = productService.getProductBySlug(slug);
         return ResponseEntity.ok(ApiResponse.<ClientProductDetailResponse>builder()
                 .success(true)
+                .message(LocalizationUtil.toLocale(MessageKeys.GET_INFORMATION_SUCCESS))
                 .payload(product)
                 .build());
     }

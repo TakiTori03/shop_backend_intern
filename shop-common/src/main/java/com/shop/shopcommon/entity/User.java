@@ -15,7 +15,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.shop.shopcommon.constant.AppConstants.PHONE_NUMBER;
+import static com.shop.shopcommon.constant.AppConstants.PHONE_NUMBER_REG;
 
 @Getter
 @Setter
@@ -36,7 +36,7 @@ public class User extends SoftDeleteEntity implements SoftDeletable {
     @Column(name = "gender")
     private GenderEnum gender;
 
-    @Pattern(regexp = PHONE_NUMBER)
+    @Pattern(regexp = PHONE_NUMBER_REG)
     @Column(name = "phone_number", length = 15)
     private String phoneNumber;
 

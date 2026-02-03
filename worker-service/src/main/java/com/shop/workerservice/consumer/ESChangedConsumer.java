@@ -22,7 +22,7 @@ public class ESChangedConsumer {
         log.info("Worker received a new event: {} for Product : {}", event.type(), event.product().getId());
         try {
             ProductSearchDTO dto = event.product();
-            if (event.type() == EntityActionType.DELETED || dto.getIsDeleted()) {
+            if (event.type() == EntityActionType.DELETED || Boolean.TRUE.equals(dto.getIsDeleted())) {
                 esOps.delete(dto.getId(), ProductDocument.class);
                 log.info("Product with id: {} has been deleted from ES", dto.getId());
                 return;

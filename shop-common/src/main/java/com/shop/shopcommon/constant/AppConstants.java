@@ -4,9 +4,13 @@ public interface AppConstants {
 
     String DEFAULT_LANGUAGE = "vi";
     String SYSTEM = "system";
-
     String BACKEND_PREFIX = "/api/v1";
-    String PHONE_NUMBER = "^\\+?[0-9]{10,15}$";
+
+    String PHONE_NUMBER_REG = "^\\+?[0-9]{10,15}$";
+    String EMAIL_REG = "^[a-zA-Z0-9_!#$%&'*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$";
+    String GENDER_REG = "^(MALE|FEMALE|OTHER)$";
+    String ROLE_REG = "^(ADMIN|USER)$";
+    String SKU_REG = "^[A-Z0-9_-]+$";
 
     String FRONTEND_HOST = "http://localhost:3000";
     String BACKEND_HOST = "http://localhost:8088";

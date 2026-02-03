@@ -195,7 +195,7 @@ public class UserSessionImpl implements UserSessionService {
         userSession.setJti(newTokenDTO.getJti());
         userSession.setAccExpiresAt(newTokenDTO.getAccessExpiresAt());
         userSession.setRefExpiresAt(newTokenDTO.getRefreshExpiresAt());
-        
+
         userSessionRepository.save(userSession);
 
         //8. luu token moi vao redis

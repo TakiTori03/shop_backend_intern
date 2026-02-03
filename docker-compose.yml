@@ -63,25 +63,12 @@ services:
     networks:
       - shop-network
     healthcheck:
-      test: [ "CMD-SHELL", "nc -z localhost 9092 || exit 1" ]
+      test: [ "CMD-SHELL", "/usr/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 15s
+      start_period: 30s
 
-  kafka-ui:
-    image: provectuslabs/kafka-ui:latest
-    container_name: shop-kafka-ui
-    ports:
-      - "8080:8090"
-    environment:
-      KAFKA_CLUSTERS_0_NAME: shop-cluster
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
-      AUTH_TYPE: DISABLED
-    networks:
-      - shop-network
-    depends_on:
-      - kafka
 
   # --- SEARCH ENGINE: Tìm kiếm sản phẩm nâng cao ---
   elasticsearch:

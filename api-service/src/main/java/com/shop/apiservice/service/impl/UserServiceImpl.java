@@ -3,6 +3,7 @@ package com.shop.apiservice.service.impl;
 import com.shop.apiservice.dto.admin.user.UserRequest;
 import com.shop.apiservice.dto.admin.user.UserResponse;
 import com.shop.apiservice.dto.auth.LoginResponse;
+import com.shop.apiservice.dto.auth.RegisterRequest;
 import com.shop.apiservice.dto.auth.TokenDTO;
 import com.shop.apiservice.dto.auth.UserInfoDTO;
 import com.shop.apiservice.integration.redis.RedisService;
@@ -58,12 +59,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public User registerUser(UserInfoDTO userDTO, String password) {
-        log.info("Starting user registration for email: {}", userDTO.getEmail());
+    public void registerUser(RegisterRequest request) {
+        log.info("Starting user registration for email: {}", request.getEmail());
         userRepository
-                .findByEmail(userDTO.getEmail())
+                .findByEmail(request.getEmail())
                 .ifPresent(user -> {
-                            log.warn("Registration failed: Email {} already exists", userDTO.getEmail());
+                            log.warn("Registration failed: Email {} already exists", request.getEmail());
                             throw new AppException(ErrorCode.USER_EXISTED);
                         }
                 );
@@ -71,13 +72,13 @@ public class UserServiceImpl implements UserService {
         User newUser = new User();
 
         //hash plaintext password
-        String encryptedPassword = passwordEncoder.encode(password);
+        String encryptedPassword = passwordEncoder.encode(request.getPassword());
 
-        newUser.setEmail(userDTO.getEmail());
+        newUser.setEmail(request.getEmail());
 
         newUser.setPassword(encryptedPassword);
 
-        newUser.setName(userDTO.getName());
+        newUser.setName(request.getName());
 
         newUser.setAvatar(AppConstants.DEFAULT_AVATAR);
 
@@ -99,7 +100,7 @@ public class UserServiceImpl implements UserService {
 
         //ban su kien sang sang EventBridge
         sendNotification(savedUser.getEmail(), activateKey, MailActionType.ACTIVATED_ACCOUNT, "Activate account!");
-        return savedUser;
+
     }
 
     @Override
