@@ -16,10 +16,11 @@ services:
     networks:
       - shop-network
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" , "-u" ]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 20s
 
   # --- CACHE: Tăng tốc độ truy vấn sản phẩm ---
   redis:
@@ -33,6 +34,11 @@ services:
       - redis_data:/data
     networks:
       - shop-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "-a", "root", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   # --- MESSAGE BROKER: Xử lý bất đồng bộ (Async) ---
   kafka:
@@ -56,6 +62,12 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
     networks:
       - shop-network
+    healthcheck:
+      test: [ "CMD-SHELL", "nc -z localhost 9092 || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
@@ -91,6 +103,12 @@ services:
       - es_data:/usr/share/elasticsearch/data
     networks:
       - shop-network
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'" ]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   kibana:
     image: kibana:8.15.0

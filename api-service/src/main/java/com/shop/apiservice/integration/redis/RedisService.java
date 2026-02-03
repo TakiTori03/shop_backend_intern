@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class RedisService {
-    
+
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
     private final Random random = new Random();
@@ -122,6 +122,11 @@ public class RedisService {
     public void incrementViewCount(String slug) {
         String key = RedisKeys.VIEW_COUNT_KEY + slug;
         redisTemplate.opsForValue().increment(key);
+    }
+
+    public void setViewCount(String slug, Long count) {
+        String key = RedisKeys.VIEW_COUNT_KEY + slug;
+        redisTemplate.opsForValue().set(key, String.valueOf(count));
     }
 
     public Set<String> getAllViewCountKeys() {

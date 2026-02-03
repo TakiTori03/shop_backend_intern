@@ -66,9 +66,10 @@ public class ProductServiceImpl implements ProductService {
         if (isDefaultAll) {
             Page<ClientProductResponse> cached = redisService.getCachedProductList();
             if (cached != null) {
-                log.debug("Cache Hit cho trang chủ sản phẩm");
+                log.info("Get all products - Cache HIT for default page");
                 return cached;
             }
+            log.info("Get all products - Cache MISS for default page. Querying database...");
         }
 
         // 3. Logic truy vấn Database (Dùng chung cho cả 2 trường hợp Cache Miss hoặc Not Default)
@@ -78,11 +79,15 @@ public class ProductServiceImpl implements ProductService {
 
         Specification<Product> spec = ProductSpecs.buildClientSpec(filter, search, saleable, newable);
         Page<Product> productPage = productRepository.findAll(spec, pageable);
+
+        log.debug("Found {} products from database for page {}", productPage.getNumberOfElements(), page);
+
         Page<ClientProductResponse> response = productPage.map(clientProductMapper::toListedResponse);
 
         // 4. Nếu là Mặc định và vừa query DB xong -> Nạp vào Cache cho lần sau
         if (isDefaultAll) {
             redisService.saveProductList(response);
+            log.info("Cached default product list success");
         }
 
         return response;
@@ -90,7 +95,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ClientProductDetailResponse getProductBySlug(String slug) {
-
+        log.info("Getting product detail for slug: {}", slug);
         //tim trong cache
         ClientProductDetailResponse cached = redisService.getCachedProduct(slug);
         //cache hit
@@ -98,21 +103,29 @@ public class ProductServiceImpl implements ProductService {
 //            if ("NULL".equals(cached)) {
 //                throw new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug);
 //            }
+            log.info("Cache HIT for product detail slug: {}", slug);
             redisService.incrementViewCount(slug);
             cached.setViewCount(redisService.getViewCount(slug));
             return cached;
         }
 
+        log.info("Cache MISS for product detail slug: {}. Fetching from DB", slug);
         //cache miss
         Product product = productRepository.findBySlugAndIsDeletedFalse(slug)
                 .orElseGet(() -> {
 //                    redisService.saveProductDetail(slug, "NULL");
+                    log.warn("Product not found with slug: {}", slug);
                     throw new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.SLUG, slug);
                 });
 
 
         ClientProductDetailResponse clientProductDetailResponse = clientProductMapper.toDetailResponse(product);
+        //update view count redis
+        redisService.setViewCount(product.getSlug(), product.getViewCount());
         redisService.incrementViewCount(product.getSlug());
+
+        log.debug("Updated view count for slug: {} via Redis", slug);
+
         clientProductDetailResponse.setViewCount(redisService.getViewCount(slug));
         clientProductDetailResponse.setAverageRate(reviewRepository.getAverageRateByProductId(product.getId()));
         clientProductDetailResponse.setTotalReviews(reviewRepository.countReviewByProductId(product.getId()));
@@ -145,8 +158,10 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductResponse createProduct(ProductRequest request) {
+        log.info("Starting to create new product with SKU: {}", request.getSku());
         //kiem tra unique sku
         if (productRepository.existsBySku(request.getSku())) {
+            log.warn("Create product failed: SKU {} already exists", request.getSku());
             throw new InvalidParamException(MessageKeys.Product_SKU_EXISTED);
         }
 
@@ -170,13 +185,15 @@ public class ProductServiceImpl implements ProductService {
         product.setViewCount(0L);
 
         Product savedProduct = productRepository.save(product);
-        log.debug("Created Information for Product: {}", savedProduct);
+        log.info("Product created successfully with ID: {} and Slug: {}", savedProduct.getId(), savedProduct.getSlug());
 
         //cache eviction
         redisService.clearProductRelatedCache(savedProduct.getSlug());
+        log.debug("Evicted cache for slug: {}", savedProduct.getSlug());
 
         //ban su kien len eventBridge
         eventPublisher.publishEvent(ProductChangedEvent.of(EntityActionType.CREATED, new ProductSearchDTO(savedProduct)));
+        log.info("Published ProductChangedEvent (CREATED) for Product ID: {}", savedProduct.getId());
 
         return productMapper.entityToResponse(savedProduct);
     }
@@ -185,9 +202,15 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductResponse updateProduct(Long id, ProductRequest request) {
+
+        log.info("Updating product ID: {}", id);
+
         // 1. Tìm sản phẩm hiện tại
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, id));
+                .orElseThrow(() -> {
+                    log.error("Update failed: Product ID {} not found", id);
+                    return new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, id);
+                });
 
 
         Optional.ofNullable(request.getPrice()).ifPresent(product::setPrice);
@@ -220,6 +243,7 @@ public class ProductServiceImpl implements ProductService {
 
         // 6. Lưu thay đổi
         Product savedProduct = productRepository.save(product);
+        log.info("Product ID: {} updated successfully", id);
 
         // 7. Xóa Cache (Eviction)
         redisService.clearProductRelatedCache(product.getSlug());
@@ -231,12 +255,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void softDeleteProduct(Long id) {
+        log.info("Soft deleting product ID: {}", id);
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, id));
 
         product.maskDeleted();
         productRepository.save(product);
-        log.debug("Product with id: {} has been soft deleted", id);
+        log.info("Product ID: {} marked as deleted (Soft Delete)", id);
 
         //xoa cache
         redisService.clearProductRelatedCache(product.getSlug());

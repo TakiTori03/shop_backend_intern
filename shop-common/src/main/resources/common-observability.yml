@@ -20,7 +20,7 @@ management:
 
   zipkin:
     tracing:
-      endpoint: http://localhost:9411/api/v2/spans
+      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
 
 
   metrics:
@@ -33,3 +33,10 @@ management:
 logging:
   pattern:
     level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+spring:
+  kafka:
+    listener:
+      observation-enabled: true # Kích hoạt quan sát cho listener
+    producer:
+      observation-enabled: true

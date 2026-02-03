@@ -41,6 +41,7 @@ public class UserSessionImpl implements UserSessionService {
     @Override
     public TokenDTO updatedSessionAndCreateToken(User user, String deviceId, String userAgent, String ipAddress, Authentication authentication) {
 
+        log.info("Creating/Updating session for User ID: {} on Device: {}", user.getId(), deviceId);
         List<UserSession> userSessions = userSessionRepository.findByUser(user);
 
         // 1. Lọc và xóa các session đã hết hạn + chuẩn bị xóa session cũ nhất nếu quá giới hạn
@@ -48,7 +49,10 @@ public class UserSessionImpl implements UserSessionService {
                 .filter(s -> s.getRefExpiresAt().isBefore(Instant.now()))
                 .toList();
 
-        userSessionRepository.deleteAllInBatch(expiredSessions);
+        if (!expiredSessions.isEmpty()) {
+            log.debug("Cleaning up {} expired sessions for User ID: {}", expiredSessions.size(), user.getId());
+            userSessionRepository.deleteAllInBatch(expiredSessions);
+        }
 
         //kiem tra so luong session hien tai cua user
         if (userSessions.size() >= AppConstants.DEFAULT_MAX_TOKEN_NUM) {
@@ -57,7 +61,8 @@ public class UserSessionImpl implements UserSessionService {
                     .min(Comparator.comparing(UserSession::getRefExpiresAt))
                     .orElse(userSessions.get(0));
 
-            log.debug("Deleting expired session: {} & blacklist token with jti: {}", oldestSession.getId(), oldestSession.getJti());
+            log.info("Max sessions reached for User ID: {}. Evicting oldest session ID: {} (JTI: {})",
+                    user.getId(), oldestSession.getId(), oldestSession.getJti());
             if (oldestSession.getAccExpiresAt().isAfter(Instant.now())) {
                 redisService.blacklistToken(oldestSession.getJti(), Duration.between(Instant.now(), oldestSession.getAccExpiresAt()).getSeconds());
             }
@@ -81,7 +86,7 @@ public class UserSessionImpl implements UserSessionService {
         session.setAccExpiresAt(tokenDTO.getAccessExpiresAt());
         session.setRefExpiresAt(tokenDTO.getRefreshExpiresAt());
 
-        log.debug("updated session for user {} with device {}", user.getId(), deviceId);
+        log.info("Session established successfully for User: {} | Device: {} | IP: {}", user.getEmail(), deviceId, ipAddress);
         userSessionRepository.save(session);
 
         // 4. Lưu Redis (Để verify cực nhanh)
@@ -100,7 +105,7 @@ public class UserSessionImpl implements UserSessionService {
             if (jti != null) {
                 // 2. Tìm và xóa Session trong DB
                 userSessionRepository.findByJti(jti).ifPresent(session -> {
-                    log.debug("Deleting session from DB: {}", session.getId());
+                    log.info("Logout: Deleting session ID: {} for User ID: {}", session.getId(), session.getUser().getId());
                     userSessionRepository.delete(session);
                 });
 
@@ -109,11 +114,12 @@ public class UserSessionImpl implements UserSessionService {
                     long ttl = Duration.between(Instant.now(), expiry).getSeconds();
                     if (ttl > 0) {
                         redisService.blacklistToken(jti, ttl);
+                        log.debug("JTI: {} added to blacklist for {}s", jti, ttl);
                     }
                 }
             }
         } catch (JwtException e) {
-            log.error("Logout failed: Invalid token");
+            log.warn("Logout attempt with invalid/expired token: {}", e.getMessage());
             throw new AppException(ErrorCode.INVALID_TOKEN);
         }
     }
@@ -122,10 +128,12 @@ public class UserSessionImpl implements UserSessionService {
     @Transactional
     public void deleteALlSessionsByUserId(Long userId) {
 
+        log.info("Action: KILL_ALL_SESSIONS for User ID: {}", userId);
         //lay toan bo session hien tai cua user
         List<UserSession> sessions = userSessionRepository.findByUserId(userId);
 
         if (!sessions.isEmpty()) {
+            log.info("Revoking {} active sessions for User ID: {}", sessions.size(), userId);
             Instant now = Instant.now();
 
             // Blacklist hàng loạt Access Tokens còn hiệu lực
@@ -141,15 +149,16 @@ public class UserSessionImpl implements UserSessionService {
         }
         redisService.killAllSessions(userId);
 
-        log.info("Successfully killed all sessions for user ID: {}", userId);
+        log.info("All sessions for User ID: {} have been purged", userId);
     }
 
     @Override
     public LoginResponse refreshToken(String refreshToken) {
+        log.debug("Attempting to refresh token");
         // 1. Kiểm tra token trong Redis
         String storedValue = redisService.getStoredValue(refreshToken);
         if (storedValue == null) {
-            log.warn("Refresh Token không tồn tại hoặc đã hết hạn");
+            log.warn("Refresh token failed: Token not found in Redis or expired");
             throw new AppException(ErrorCode.INVALID_TOKEN);
         }
 
@@ -160,11 +169,17 @@ public class UserSessionImpl implements UserSessionService {
 
         // 3. (Tùy chọn) Kiểm tra User còn hoạt động trong DB không
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+                .orElseThrow(() -> {
+                    log.error("Refresh token failed: User ID {} not found in DB", userId);
+                    return new AppException(ErrorCode.USER_NOT_EXISTED);
+                });
 
         //4. lay session hien tai cua user
         UserSession userSession = userSessionRepository.findByUserAndDeviceId(user, deviceId)
-                .orElseThrow(() -> new AppException(ErrorCode.SESSION_NOT_EXISTED));
+                .orElseThrow(() -> {
+                    log.warn("Refresh token failed: No active session for User {} on Device {}", userId, deviceId);
+                    return new AppException(ErrorCode.SESSION_NOT_EXISTED);
+                });
 
 
         // 5. Xóa token cũ ngay lập tức (Rotation) & blacklisted accessToken cu
@@ -180,14 +195,13 @@ public class UserSessionImpl implements UserSessionService {
         userSession.setJti(newTokenDTO.getJti());
         userSession.setAccExpiresAt(newTokenDTO.getAccessExpiresAt());
         userSession.setRefExpiresAt(newTokenDTO.getRefreshExpiresAt());
-
-        log.debug("Refresh token for user {} with device {}", user.getId(), deviceId);
+        
         userSessionRepository.save(userSession);
 
         //8. luu token moi vao redis
         redisService.saveRefreshToken(user.getId(), deviceId, newTokenDTO.getRefreshToken(), newTokenDTO.getRefreshExpiresAt());
 
-        log.info("User {} đã refresh token thành công trên thiết bị {}", user.getId(), deviceId);
+        log.info("Token refreshed successfully for User ID: {} on Device: {}", userId, deviceId);
         return LoginResponse.builder()
                 .accessToken(newTokenDTO.getAccessToken())
                 .refreshToken(newTokenDTO.getRefreshToken())

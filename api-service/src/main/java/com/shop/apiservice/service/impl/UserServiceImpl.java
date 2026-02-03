@@ -59,9 +59,11 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public User registerUser(UserInfoDTO userDTO, String password) {
+        log.info("Starting user registration for email: {}", userDTO.getEmail());
         userRepository
                 .findByEmail(userDTO.getEmail())
                 .ifPresent(user -> {
+                            log.warn("Registration failed: Email {} already exists", userDTO.getEmail());
                             throw new AppException(ErrorCode.USER_EXISTED);
                         }
                 );
@@ -88,16 +90,16 @@ public class UserServiceImpl implements UserService {
 
         newUser.setRole(role);
 
-        userRepository.save(newUser);
-        log.debug("Created Information for User: {}", newUser);
+        User savedUser = userRepository.save(newUser);
+        log.info("User registered successfully. ID: {} | Email: {}", savedUser.getId(), savedUser.getEmail());
 
         //tao activate key & save vao redis
         String activateKey = RandomUtil.generateActivationKey();
-        redisService.saveActionKey(newUser.getEmail(), activateKey, MailActionType.ACTIVATED_ACCOUNT);
+        redisService.saveActionKey(savedUser.getEmail(), activateKey, MailActionType.ACTIVATED_ACCOUNT);
 
         //ban su kien sang sang EventBridge
-        sendNotification(newUser.getEmail(), activateKey, MailActionType.ACTIVATED_ACCOUNT, "Activate account!");
-        return newUser;
+        sendNotification(savedUser.getEmail(), activateKey, MailActionType.ACTIVATED_ACCOUNT, "Activate account!");
+        return savedUser;
     }
 
     @Override

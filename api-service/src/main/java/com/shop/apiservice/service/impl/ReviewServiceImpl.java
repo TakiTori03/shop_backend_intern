@@ -40,12 +40,23 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public ClientReviewResponse createReview(ClientReviewRequest request, Long productId) {
+
+        log.info("Starting to create review for product ID: {}", productId);
+
         User user = userService.getUserWithAuthorities()
-                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
+                .orElseThrow(() -> {
+                    log.warn("Create review failed: User is unauthenticated");
+                    return new AppException(ErrorCode.UNAUTHENTICATED);
+                });
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, productId));
+                .orElseThrow(() ->
+                {
+                    log.error("Create review failed: Product ID {} not found", productId);
+                    return new ResourceNotFoundException(ResourceName.PRODUCT, FieldName.ID, productId);
+                });
 
         if (reviewRepository.existsByUserAndProduct(user, product)) {
+            log.warn("User ID: {} already reviewed Product ID: {}", user.getId(), productId);
             throw new AppException(ErrorCode.REVIEW_NOT_ALLOWED);
         }
 
@@ -57,27 +68,37 @@ public class ReviewServiceImpl implements ReviewService {
         newReview.setContent(request.getContent());
 
         Review savedReview = reviewRepository.save(newReview);
-        log.debug("Review with id: {} has been created", newReview.getId());
+        log.info("Review created successfully. Review ID: {} | User ID: {} | Product ID: {}",
+                savedReview.getId(), user.getId(), productId);
 
         return clientReviewMapper.toClientReviewResponse(savedReview);
     }
 
     @Override
     public List<ClientReviewResponse> getAllReviewForProduct(Long productId) {
-        return reviewRepository.findByProductId(productId).stream().map(clientReviewMapper::toClientReviewResponse).toList();
+        log.debug("Fetching all reviews for product ID: {}", productId);
+        List<Review> reviews = reviewRepository.findByProductId(productId);
+
+        log.info("Found {} reviews for product ID: {}", reviews.size(), productId);
+        return reviews.stream().map(clientReviewMapper::toClientReviewResponse).toList();
     }
 
     @Override
     @Transactional
     public ClientReviewResponse updateReview(Long id, ClientReviewRequest request) {
+        log.info("Updating review ID: {}", id);
+
         Review review = reviewRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(ResourceName.REVIEW, FieldName.ID, id));
+                .orElseThrow(() -> {
+                    log.warn("Update failed: Review ID {} not found", id);
+                    return new ResourceNotFoundException(ResourceName.REVIEW, FieldName.ID, id);
+                });
 
         Optional.ofNullable(request.getRate()).ifPresent(review::setRate);
         Optional.ofNullable(request.getContent()).ifPresent(review::setContent);
 
         reviewRepository.save(review);
-        log.debug("Review with id: {} has been updated", review.getId());
+        log.info("Review ID: {} updated successfully by User ID: {}", id, review.getUser().getId());
 
         return clientReviewMapper.toClientReviewResponse(review);
     }
@@ -85,6 +106,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public void deleteReview(Long id) {
+        log.info("Request to delete review ID: {}", id);
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceName.REVIEW, FieldName.ID, id));
 
@@ -92,18 +114,20 @@ public class ReviewServiceImpl implements ReviewService {
                 .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
 
         if (!review.getUser().equals(user)) {
+            log.warn("Security Alert: User ID {} attempted to delete Review ID {} owned by User ID {}",
+                    user.getId(), id, review.getUser().getId());
             throw new AppException(ErrorCode.REVIEW_NOT_ALLOWED);
         }
 
         reviewRepository.delete(review);
-        log.debug("Review with id: {} has been deleted", review.getId());
+        log.info("Review ID: {} deleted successfully by owner ID: {}", id, user.getId());
     }
 
     @Override
     public List<ClientReviewResponse> getAllMyReview() {
         User user = userService.getUserWithAuthorities()
                 .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
-
+        log.debug("Fetching all reviews for user ID: {}", user.getId());
         return reviewRepository.findByUser(user).stream().map(clientReviewMapper::toClientReviewResponse).toList();
     }
 }
