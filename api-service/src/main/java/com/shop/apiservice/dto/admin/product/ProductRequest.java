@@ -2,6 +2,7 @@ package com.shop.apiservice.dto.admin.product;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.shop.shopcommon.constant.AppConstants;
+import com.shop.shopcommon.constant.MessageKeys;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,19 +19,19 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductRequest {
-    @NotBlank(groups = OnCreate.class, message = "Tên không được để trống")
+    @NotBlank(groups = OnCreate.class, message = MessageKeys.NAME_REQUIRED)
     @Size(min = 5, max = 200)
     private String name;
 
-    @NotBlank(groups = OnCreate.class)
-    @Pattern(regexp = AppConstants.SKU_REG, message = "SKU chỉ được chứa chữ hoa, số, gạch ngang và gạch dưới")
+    @NotBlank(groups = OnCreate.class, message = MessageKeys.SKU_REQUIRED)
+    @Pattern(regexp = AppConstants.SKU_REG, message = MessageKeys.SKU_INVALID)
     private String sku;
 
     @NotNull(groups = OnCreate.class)
     @DecimalMin(value = "0.0", inclusive = false)
     private BigDecimal price;
 
-    @NotBlank(groups = OnCreate.class, message = "Ảnh đại diện không được để trống")
+    @NotBlank(groups = OnCreate.class)
     private String thumbnail;
 
 
@@ -43,13 +44,13 @@ public class ProductRequest {
     @Min(0)
     private Integer productStock;
 
-    @NotEmpty(groups = OnCreate.class, message = "Danh mục không được để trống")
+    @NotEmpty(groups = OnCreate.class, message = MessageKeys.CATEGORY_REQUIRED)
     private Set<Long> categoryIds;
 
-    @NotNull(groups = OnCreate.class, message = "Thương hiệu không được để trống")
+    @NotNull(groups = OnCreate.class, message = MessageKeys.BRAND_REQUIRED)
     private Long brandId;
 
-    @Range(min = 0, max = 1, message = "Trạng thái chỉ có thể là 0 (Ngừng bán) hoặc 1 (Đang bán)")
+    @Range(min = 0, max = 1, message = MessageKeys.STATUS_INVALID)
     private Integer status;
 
     public interface OnCreate {

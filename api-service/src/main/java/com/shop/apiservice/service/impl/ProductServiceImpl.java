@@ -162,7 +162,7 @@ public class ProductServiceImpl implements ProductService {
         //kiem tra unique sku
         if (productRepository.existsBySku(request.getSku())) {
             log.warn("Create product failed: SKU {} already exists", request.getSku());
-            throw new InvalidParamException(MessageKeys.Product_SKU_EXISTED);
+            throw new InvalidParamException(MessageKeys.PRODUCT_SKU_EXIST);
         }
 
         Product product = productMapper.requestToEntity(request);

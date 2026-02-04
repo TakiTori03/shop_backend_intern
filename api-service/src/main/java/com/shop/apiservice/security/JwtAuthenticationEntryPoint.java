@@ -1,6 +1,7 @@
 package com.shop.apiservice.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.shop.apiservice.component.LocalizationUtil;
 import com.shop.shopcommon.dto.ApiResponse;
 import com.shop.shopcommon.exception.ErrorCode;
 import jakarta.servlet.ServletException;
@@ -24,7 +25,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
         ApiResponse<?> apiResponse = ApiResponse.builder()
                 .success(false)
-                .message(errorCode.getMessage())
+                .message(LocalizationUtil.toLocale(errorCode.getMessage()))
                 .build();
 
         ObjectMapper objectMapper = new ObjectMapper();

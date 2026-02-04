@@ -45,13 +45,17 @@ public class AuthController {
     }
 
     @GetMapping("/registration/confirm")
-    public void activateAccount(@RequestParam(value = "email") String email, @RequestParam(value = "key") String key, HttpServletResponse response)
+    public ResponseEntity<ApiResponse<?>> activateAccount(@RequestParam(value = "email") String email, @RequestParam(value = "key") String key, HttpServletResponse response)
             throws IOException {
 
         userService.activateRegistration(email, key);
 
         // Redirect to the login page on the frontend
         response.sendRedirect(AppConstants.FRONTEND_HOST + "/login");
+        return ResponseEntity.ok(ApiResponse.builder()
+                .success(true)
+                .message(LocalizationUtil.toLocale(MessageKeys.ACTIVE_ACCOUNT_SUCCESS))
+                .build());
     }
 
     @PostMapping("/login")

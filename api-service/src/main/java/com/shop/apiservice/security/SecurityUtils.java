@@ -23,6 +23,8 @@ public class SecurityUtils {
         return Optional.ofNullable(extractPrincipal(securityContext.getAuthentication()));
     }
 
+
+    //co che trich xuat tt tu Authentication
     private static String extractPrincipal(Authentication authentication) {
         if (authentication == null) {
             return null;
@@ -36,6 +38,7 @@ public class SecurityUtils {
         return null;
     }
 
+    //trich xuat  jwt
     private static String extractCredentials(Authentication authentication) {
         if (authentication == null) {
             return null;
@@ -49,6 +52,7 @@ public class SecurityUtils {
         return null;
     }
 
+    //lay jwt cua
     public static Optional<String> getCurrentUserJWT() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         return Optional.ofNullable(extractCredentials(securityContext.getAuthentication()));
@@ -62,6 +66,7 @@ public class SecurityUtils {
         // getAuthorities(authentication).noneMatch(AuthoritiesConstants.ANONYMOUS::equals);
     }
 
+    
     public static boolean hasCurrentUserAnyOfAuthorities(String... authorities) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return (authentication != null && getAuthorities(authentication)
@@ -76,6 +81,7 @@ public class SecurityUtils {
         return hasCurrentUserAnyOfAuthorities(authority);
     }
 
+    //trich xuat Authorities
     private static Stream<String> getAuthorities(Authentication authentication) {
         return authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority);
     }

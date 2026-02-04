@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.shop.shopcommon.dto.TimeResponse;
 import com.shop.shopcommon.entity.User;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -24,7 +23,6 @@ public class UserInfoDTO extends TimeResponse implements Serializable {
     private String email;
 
     @JsonProperty("name")
-    @NotNull(message = "field name is not accept null")
     private String name;
 
     private String gender;

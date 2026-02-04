@@ -2,7 +2,7 @@ package com.shop.shopcommon.constant;
 
 public interface AppConstants {
 
-    String DEFAULT_LANGUAGE = "vi";
+    String DEFAULT_LANGUAGE = "en";
     String SYSTEM = "system";
     String BACKEND_PREFIX = "/api/v1";
 
@@ -35,8 +35,8 @@ public interface AppConstants {
             "/api/v1/products/**",
             "/api/v1/categories/**",
             "/api/v1/brands/**",
-            "/api/v1/reviews/**"
+            "/api/v1/reviews/**",
     };
-    String[] CLIENT_API_PATH = {"/client-api/v1/**"};
+    String[] CLIENT_API_PATH = {"/client-api/v1/reviews/**"};
 
 }

@@ -46,9 +46,9 @@ public class UserRequest {
 
     @NotNull(groups = OnCreate.class)
     @Range(min = 0, max = 2, message = MessageKeys.STATUS_INVALID)
-    private Integer status; // (0): NOT_ACTIVATED, (1): ACTIVATED, (2): BANNED
+    private Integer status;
 
-    @NotBlank(groups = OnCreate.class)
+    @NotBlank(groups = OnCreate.class, message = MessageKeys.ROLE_REQUIRED)
     @Pattern(regexp = AppConstants.ROLE_REG, message = MessageKeys.ROLE_INVALID)
     private String role;
 

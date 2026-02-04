@@ -5,10 +5,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.shop.shopcommon.constant.AppConstants;
 import com.shop.shopcommon.constant.MessageKeys;
 import com.shop.shopcommon.util.DateUtil;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.time.Instant;
@@ -20,19 +17,24 @@ public class ProfileChangeRequest {
     private String name;
 
     @Pattern(regexp = AppConstants.GENDER_REG, message = MessageKeys.GENDER_INVALID)
+    @NotBlank
     private String gender;
 
     @JsonProperty("phone_number")
     @Pattern(regexp = AppConstants.PHONE_NUMBER_REG, message = MessageKeys.PHONE_INVALID)
+    @NotBlank()
     private String phoneNumber;
 
 
+    @NotBlank
     private String address;
 
     @JsonDeserialize(using = DateUtil.class)
     @JsonProperty("date_of_birth")
     @Past(message = MessageKeys.DOB_PAST)
+    @NotNull
     private Instant dateOfBirth;
 
+    @NotBlank
     private String avatar;
 }
