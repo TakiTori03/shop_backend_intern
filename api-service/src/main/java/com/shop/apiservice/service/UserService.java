@@ -35,7 +35,6 @@ public interface UserService {
 
     public void changePassword(String currentPassword, String newPassword);
 
-
     public Page<UserResponse> getAllUsers(
             int page, int size, String filter, String sort,
             String search, Integer status, Boolean showDeleted);

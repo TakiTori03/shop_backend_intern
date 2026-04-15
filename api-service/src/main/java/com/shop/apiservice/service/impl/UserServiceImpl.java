@@ -375,6 +375,10 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ResourceName.USER, FieldName.ID, id));
 
+        if (user.isDeleted()) {
+            throw new AppException(ErrorCode.USER_ALREADY_DELETED);
+        }
+        
         String mailOrigin = user.getEmail();
         String nameOrigin = user.getName();
 

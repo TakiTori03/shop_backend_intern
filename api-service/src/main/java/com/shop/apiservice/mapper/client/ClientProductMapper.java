@@ -23,8 +23,8 @@ public class ClientProductMapper {
         response.setAvailable(product.getProductStock() > 0);
         response.setBrand(new ClientBrandResponse(product.getBrand().getName(), product.getBrand().getSlug()));
         response.setCategories(product.getCategories().stream().map(category -> new ClientCategoryResponse(category.getName(), category.getSlug())).collect(Collectors.toSet()));
-        response.setCreatedAt(product.getCreatedAt());
-        response.setUpdatedAt(product.getUpdatedAt());
+//        response.setCreatedAt(product.getCreatedAt());
+//        response.setUpdatedAt(product.getUpdatedAt());
         return response;
     }
 
@@ -46,8 +46,8 @@ public class ClientProductMapper {
         }
         response.setCategories(product.getCategories().stream().map(category -> new ClientCategoryResponse(category.getName(), category.getSlug())).collect(Collectors.toSet()));
         response.setBrand(new ClientBrandResponse(product.getBrand().getName(), product.getBrand().getSlug()));
-        response.setCreatedAt(product.getCreatedAt());
-        response.setUpdatedAt(product.getUpdatedAt());
+//        response.setCreatedAt(product.getCreatedAt());
+//        response.setUpdatedAt(product.getUpdatedAt());
         return response;
     }
 

@@ -21,7 +21,7 @@ public class KafkaProducerService {
     }
 
     public void sendProductViewEvent(ViewCountEvent event) {
-        log.info("Cap nhat view count event cho slug: {} với {} lượt xem", event.slug(), event.view());
+        log.info("Cap nhat view count event cho id: {} với {} lượt xem", event.productId(), event.view());
         kafkaTemplate.send(KafkaTopics.VIEWCOUNT_TOPIC, event);
     }
 

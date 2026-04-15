@@ -12,7 +12,7 @@ public interface AppConstants {
     String ROLE_REG = "^(ADMIN|USER)$";
     String SKU_REG = "^[A-Z0-9_-]+$";
 
-    String FRONTEND_HOST = "http://localhost:3000";
+    String FRONTEND_HOST = "http://localhost:5678";
     String BACKEND_HOST = "http://localhost:8088";
 
     String DEFAULT_PAGE_NUMBER = "1";
@@ -26,7 +26,7 @@ public interface AppConstants {
     String[] PUBLIC_API_PATH = {
             "/cloudinary-api/images/**",
             "/internal/seed/products",
-            "/client-api/v1/products",
+            "/client-api/v1/products/**",
             "/actuator/**"
     };
 

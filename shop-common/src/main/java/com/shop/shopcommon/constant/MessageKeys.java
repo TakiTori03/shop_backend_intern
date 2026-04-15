@@ -24,7 +24,7 @@ public class MessageKeys {
     public static final String USER_ID_LOCKED = "user.is.lock";
     public static final String USER_ID_UNLOCKED = "user.is.unlock";
     public static final String ACCOUNT_IS_DELETED = "account.deleted";
-
+    public static final String PRODUCT_ALREADY_DELETED = "product.deleted";
     // --- 3. RESOURCE CRUD (Common for Product, User, Review) ---
     // Products
     public static final String GET_ALL_PRODUCT_SUCCESS = "product.get.all.success";

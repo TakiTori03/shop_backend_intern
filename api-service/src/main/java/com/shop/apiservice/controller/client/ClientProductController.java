@@ -55,9 +55,9 @@ public class ClientProductController {
                 .build());
     }
 
-    @GetMapping("/{slug}")
-    public ResponseEntity<ApiResponse<?>> getProduct(@PathVariable String slug) {
-        ClientProductDetailResponse product = productService.getProductBySlug(slug);
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<?>> getProductDetail(@PathVariable Long id) {
+        ClientProductDetailResponse product = productService.getProductDetail(id);
         return ResponseEntity.ok(ApiResponse.<ClientProductDetailResponse>builder()
                 .success(true)
                 .message(LocalizationUtil.toLocale(MessageKeys.GET_INFORMATION_SUCCESS))

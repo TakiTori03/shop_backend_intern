@@ -119,13 +119,13 @@ public class RedisService {
     // ========================================================================
     // View Count Feature
     // ========================================================================
-    public void incrementViewCount(String slug) {
-        String key = RedisKeys.VIEW_COUNT_KEY + slug;
+    public void incrementViewCount(Long id) {
+        String key = RedisKeys.VIEW_COUNT_KEY + id;
         redisTemplate.opsForValue().increment(key);
     }
 
-    public void setViewCount(String slug, Long count) {
-        String key = RedisKeys.VIEW_COUNT_KEY + slug;
+    public void setViewCount(Long id, Long count) {
+        String key = RedisKeys.VIEW_COUNT_KEY + id;
         redisTemplate.opsForValue().set(key, String.valueOf(count));
     }
 
@@ -133,8 +133,8 @@ public class RedisService {
         return redisTemplate.keys(RedisKeys.VIEW_COUNT_KEY + "*");
     }
 
-    public Long getViewCount(String slug) {
-        String key = RedisKeys.VIEW_COUNT_KEY + slug;
+    public Long getViewCount(Long id) {
+        String key = RedisKeys.VIEW_COUNT_KEY + id;
         Object value = redisTemplate.opsForValue().get(key);
         if (value != null) {
             return Long.valueOf(value.toString());
@@ -145,15 +145,15 @@ public class RedisService {
     // ========================================================================
     // PRODUCT & CATEGORY CACHING
     // ========================================================================
-    public void saveProductDetail(String slug, ClientProductDetailResponse productResponse) {
-        String key = RedisKeys.PRODUCT_DETAIL_PREFIX + slug;
+    public void saveProductDetail(Long id, ClientProductDetailResponse productResponse) {
+        String key = RedisKeys.PRODUCT_DETAIL_PREFIX + id;
 //        long ttl = "NULL".equals(productResponse) ? 10 : (1440 + random.nextInt(60));
         redisTemplate.opsForValue().set(key, productResponse, 1440 + random.nextInt(60), TimeUnit.MINUTES);
     }
 
-    public ClientProductDetailResponse getCachedProduct(String slug) {
+    public ClientProductDetailResponse getCachedProduct(Long id) {
         try {
-            Object data = redisTemplate.opsForValue().get(RedisKeys.PRODUCT_DETAIL_PREFIX + slug);
+            Object data = redisTemplate.opsForValue().get(RedisKeys.PRODUCT_DETAIL_PREFIX + id);
             if (data == null) return null;
 
             return objectMapper.convertValue(data, new TypeReference<ClientProductDetailResponse>() {
@@ -164,13 +164,13 @@ public class RedisService {
         }
     }
 
-    public void clearProductRelatedCache(String slug) {
+    public void clearProductRelatedCache(Long id) {
 
-        redisTemplate.delete(RedisKeys.PRODUCT_DETAIL_PREFIX + slug);
+        redisTemplate.delete(RedisKeys.PRODUCT_DETAIL_PREFIX + id);
         String pattern = RedisKeys.PRODUCT_LIST_PREFIX + "*";
         scanAndDelete(pattern);
 
-        log.info("Cache cleared for slug: {} and pattern: {}", slug, pattern);
+        log.info("Cache cleared for id: {} and pattern: {}", id, pattern);
     }
 
     public void saveProductList(Page<ClientProductResponse> listResponse) {

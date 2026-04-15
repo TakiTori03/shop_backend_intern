@@ -1,15 +1,13 @@
 package com.shop.apiservice.dto.client.product;
 
-import com.shop.shopcommon.dto.TimeResponse;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
 import java.util.Set;
 
-@EqualsAndHashCode(callSuper = true)
+
 @Data
-public class ClientProductResponse extends TimeResponse {
+public class ClientProductResponse {
     private Long id;
     private String name;
     private String slug;

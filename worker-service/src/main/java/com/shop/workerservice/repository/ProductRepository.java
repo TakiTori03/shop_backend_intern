@@ -11,6 +11,6 @@ import org.springframework.stereotype.Repository;
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Modifying
-    @Query("UPDATE Product p SET p.viewCount = :view WHERE p.slug = :slug")
-    void updateViewCount(@Param("slug") String slug, @Param("view") Long view);
+    @Query("UPDATE Product p SET p.viewCount = :view WHERE p.id = :productId")
+    void updateViewCount(@Param("productId") Long productId, @Param("view") Long view);
 }

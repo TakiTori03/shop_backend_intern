@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
 
     @EntityGraph(attributePaths = {"productImgs", "categories", "brand"})
-    Optional<Product> findBySlugAndIsDeletedFalse(String slug);
+    Optional<Product> findByIdAndIsDeletedFalse(Long id);
 
     boolean existsBySku(String sku);
 
